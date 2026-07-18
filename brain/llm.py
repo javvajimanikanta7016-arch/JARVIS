@@ -1,25 +1,49 @@
-from ollama import chat 
+from ollama import chat
 
 
 class LLMClient:
-    def __init__(self,model:str):
+    def __init__(self, model):
         self.model = model
-        self.messages = []
 
-    def ask(self,message:str):
-        # add the users message yo the conversation 
-        self.messages.append({"role":"user","content": message})
+        self.messages = [
+            {
+                "role": "system",
+                "content": (
+                    "You are Jarvis, a helpful AI assistant. "
+                    "Keep your replies short unless the user asks for details."
+                ),
+            }
+        ]
 
+    def ask(self, prompt):
+        self.messages.append(
+            {
+                "role": "user",
+                "content": prompt,
+            }
+        )
 
-        # send the entire conversation to ollama
-        response = chat(model=self.model,messages=self.messages)
-        
-        #extract the AI's reply
-        ai_message = response["message"]["content"]
+        response = chat(
+            model=self.model,
+            messages=self.messages,
+        )
 
-        # save thr AI's reply so it remembers it
-        self.messages.append({"role":"assistant","content": ai_message})
+        reply = response.message.content
 
-        return ai_message
+        self.messages.append(
+            {
+                "role": "assistant",
+                "content": reply,
+            }
+        )
+
+        # Keep only recent history
+        if len(self.messages) > 20:
+            self.messages = [
+                self.messages[0],
+                *self.messages[-19:]
+            ]
+
+        return reply
 
         
