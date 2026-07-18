@@ -3,11 +3,18 @@ import subprocess
 
 class AppController:
 
-    def open_notepad(self):
-        subprocess.Popen("notepad.exe")
+    def __init__(self):
+        self.apps = {
+            "notepad": "notepad.exe",
+            "calculator": "calc.exe",
+            "paint": "mspaint.exe",
+            "chrome": "C:\\Program Files\\Google\\Chrome\\Application\\chrome.exe"
+        }
 
-    def open_calculator(self):
-        subprocess.Popen("calc.exe")
+    def open_app(self, app_name):
 
-    def open_paint(self):
-        subprocess.Popen("mspaint.exe")
+        if app_name in self.apps:
+            subprocess.Popen(self.apps[app_name])
+            return True
+
+        return False

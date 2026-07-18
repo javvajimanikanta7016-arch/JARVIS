@@ -33,9 +33,14 @@ class Jarvis:
                 self.speaker.speak("Goodbye!")
                 break
 
-            if "open notepad" in user_input.lower():
-                self.apps.open_notepad()
-                self.speaker.speak("Opening Notepad.")
+            if user_input.lower().startswith("open "):
+                app_name = user_input[5:].strip().lower()
+
+                if self.apps.open_app(app_name):
+                    self.speaker.speak(f"Opening {app_name}.")
+                else:
+                    self.speaker.speak(f"I couldn't find {app_name}.")
+
                 continue
 
             reply = self.brain.ask(user_input)
