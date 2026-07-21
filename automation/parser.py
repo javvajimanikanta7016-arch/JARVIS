@@ -1,25 +1,37 @@
+COMMANDS = {
+    "open": "open",
+    "launch": "open",
+    "start": "open",
+
+    "search": "search",
+    "find": "search",
+    "google": "search"
+}
+
+
+
 class CommandParser:
 
     def parse(self, text):
 
-        text = text.lower().strip()
+        words = text.lower().split()
 
-        if "open" in text:
+        action = None
+        index = -1
 
-            target = text.split("open", 1)[1].strip()
+        for i, word in enumerate(words):
 
-            return {
-                "action": "open",
-                "target": target
-            }
+            if word in COMMANDS:
+                action = COMMANDS[word]
+                index = i
+                break
 
-        if "search" in text:
+        if action is None:
+            return None
 
-            target = text.split("search", 1)[1].strip()
+        target = " ".join(words[index + 1:])
 
-            return {
-                "action": "search",
-                "target": target
-            }
-
-        return None
+        return {
+            "action": action,
+            "target": target
+        }

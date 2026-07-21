@@ -3,3 +3,5 @@ __pycache__/
 *.pyc
 .env
 .vscode/
+memory/user_memory.json
+memory/conversation_memory.json
