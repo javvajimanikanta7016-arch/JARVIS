@@ -1,16 +1,24 @@
+from unicodedata import name
+
 from brain.llm import LLMClient
 from audio.listener import Listener
 from audio.speaker import Speaker
 from automation.app_controller import AppController
+from automation.web_controller import WebController
+from automation.search_controller import SearchController
+from automation.parser import CommandParser
 
 
 class Jarvis:
 
     def __init__(self):
         self.listener = Listener()
+        self.web = WebController()
+        self.search = SearchController()
         self.speaker = Speaker()
         self.brain = LLMClient("qwen3:4b")
         self.apps = AppController()
+        self.parser = CommandParser()
 
     def run(self):
 
@@ -33,13 +41,31 @@ class Jarvis:
                 self.speaker.speak("Goodbye!")
                 break
 
-            if user_input.lower().startswith("open "):
-                app_name = user_input[5:].strip().lower()
+            command = self.parser.parse(user_input)
+            print(command)
+            if command:
+              target = command["target"]
 
-                if self.apps.open_app(app_name):
-                    self.speaker.speak(f"Opening {app_name}.")
-                else:
-                    self.speaker.speak(f"I couldn't find {app_name}.")
+              if command["action"] == "open":
+
+                if self.apps.open_app(target):
+                   self.speaker.speak(f"Opening {target}.")
+                   continue
+
+                if self.web.open_website(target):
+                   self.speaker.speak(f"Opening {target}.")
+                   continue
+
+                self.speaker.speak(f"I couldn't find {target}.")
+                continue
+              
+              elif command["action"] == "search":
+
+                target = command["target"]
+
+                self.search.search_google(target)
+
+                self.speaker.speak(f"Searching for {target}")
 
                 continue
 
