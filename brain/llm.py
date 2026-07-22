@@ -1,3 +1,5 @@
+from urllib import response
+
 from ollama import chat
 
 
@@ -46,4 +48,15 @@ class LLMClient:
 
         return reply
 
-        
+    def ask_once(self, prompt):
+        response = chat(
+            model=self.model,
+            messages=[
+                {
+                    "role": "user",
+                    "content": prompt,
+                }
+            ],
+        )
+
+        return response.message.content   
