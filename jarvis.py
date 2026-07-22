@@ -11,6 +11,7 @@ from automation.router import Router
 from memory.memory_manager import MemoryManager
 from memory.memory_parser import MemoryParser
 from notes.note_manager import NoteManager
+from brain.context_manager import ContextManager
 
 class Jarvis:
 
@@ -21,6 +22,7 @@ class Jarvis:
         self.parser = CommandParser()
         self.memory_parser = MemoryParser()
         self.router = Router(self.speaker)
+        self.context = ContextManager()
         self.memory = MemoryManager()
         self.notes = NoteManager()
 
@@ -37,6 +39,9 @@ class Jarvis:
 
             if not user_input:
                 continue
+            self.context.update("last_user_input", user_input)
+                
+
             self.memory.add_message("user", user_input)
             
             if user_input.lower() in [
