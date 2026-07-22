@@ -3,7 +3,7 @@ from brain.context_manager import ContextManager
 
 context = ContextManager()
 
-context.set_topic("Python")
+context.start_new_topic("Python")
 context.set_subtopic("Decorators")
 
 print(context.get_topic())

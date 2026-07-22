@@ -10,10 +10,12 @@ class ContextManager:
 
         self.recent_contexts = deque(maxlen=max_contexts)
 
-    def set_topic(self, topic):
+    def start_new_topic(self, topic):
 
-        self.topic = topic
-        self.recent_contexts.append(topic)
+       self.topic = topic
+       self.subtopic = None
+
+       self.recent_contexts.append(topic)
 
     def set_subtopic(self, subtopic):
 
