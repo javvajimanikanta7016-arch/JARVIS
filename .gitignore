@@ -5,3 +5,4 @@ __pycache__/
 .vscode/
 memory/user_memory.json
 memory/conversation_memory.json
+notes/notes.json

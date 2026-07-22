@@ -1,42 +1,25 @@
-from automation.app_controller import AppController
-from automation.web_controller import WebController
-from automation.search_controller import SearchController
+from skills.app_skill import AppSkill
+from skills.search_skill import SearchSkill
+from skills.note_skill import NoteSkill
+from skills.memory_skill import MemorySkill
 
 
 class Router:
 
     def __init__(self, speaker):
-
         self.speaker = speaker
-
-        self.apps = AppController()
-        self.web = WebController()
-        self.search = SearchController()
+        self.skills = [
+            AppSkill(speaker),
+            SearchSkill(speaker),
+            NoteSkill(speaker),
+            MemorySkill(speaker)
+        ]
 
     def handle(self, command):
 
-        action = command["action"]
-        target = command["target"]
+        for skill in self.skills:
 
-        if action == "open":
-
-            self.speaker.speak(f"Opening {target}.")
-            if self.apps.open_app(target):
-                return True
-            
-            self.speaker.speak(f"Opening {target}.")
-            if self.web.open_website(target):
-                return True
-
-            self.speaker.speak(f"I couldn't find {target}.")
-            return True
-
-        elif action == "search":
-
-            self.search.search_google(target)
-
-            self.speaker.speak(f"Searching for {target}")
-
-            return True
+            if skill.execute(command):
+               return True
 
         return False

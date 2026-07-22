@@ -10,6 +10,7 @@ from automation.parser import CommandParser
 from automation.router import Router
 from memory.memory_manager import MemoryManager
 from memory.memory_parser import MemoryParser
+from notes.note_manager import NoteManager
 
 class Jarvis:
 
@@ -21,6 +22,7 @@ class Jarvis:
         self.memory_parser = MemoryParser()
         self.router = Router(self.speaker)
         self.memory = MemoryManager()
+        self.notes = NoteManager()
 
 
     def run(self):
@@ -71,6 +73,32 @@ class Jarvis:
                     else:
                         self.speaker.speak("I don't remember that yet.")
                     continue
+                elif memory_command["action"] == "note":
+                    self.notes.add_note(
+                        memory_command["text"]
+                    )
+                    self.speaker.speak("Note saved.")
+                    continue
+                elif memory_command["action"] == "show_notes":
+                    notes = self.notes.get_notes()
+                    if not notes:
+                        self.speaker.speak("You don't have any notes.")
+                    else:
+                        for note in notes:
+                            self.speaker.speak(note)
+                    continue                
+                elif memory_command["action"] == "find_note":
+                    notes = self.notes.find_notes(
+                        memory_command["keyword"]
+                    )
+                    if not notes:
+                        self.speaker.speak("I couldn't find any matching notes.")
+                    else:
+                        for note in notes:
+                            self.speaker.speak(note)
+                    continue
+
+
 
             reply = self.brain.ask(user_input)
             self.memory.add_message("assistant", reply)

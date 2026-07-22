@@ -44,4 +44,30 @@ class MemoryParser:
                 "key": key
             }
 
+
+        if text.startswith("take a note"):
+
+            note = text.replace("take a note", "", 1).strip()
+
+            return {
+                "action": "note",
+                "text": note
+            }
+
+
+        if text == "show my notes":
+
+            return {
+                "action": "show_notes"
+            }
+
+        if text.startswith("find note"):
+
+            keyword = text.replace("find note", "", 1).strip()
+
+            return {
+                "action": "find_note",
+                "keyword": keyword
+            }
+
         return None
