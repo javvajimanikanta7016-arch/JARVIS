@@ -3,7 +3,8 @@ class ContextExtractor:
     def __init__(self, llm):
         self.llm = llm
 
-    def _build_prompt(self, user_input):
+    def _build_prompt(self, user_input,current_topic,
+                      current_subtopic,recent_contexts):
 
         return f"""
 You are a context extraction engine for an AI assistant.
@@ -38,14 +39,31 @@ Never explain.
 Never use markdown.
 Never write anything except JSON.
 
+Current Topic:
+
+{current_topic}
+
+Current Subtopic:
+
+{current_subtopic}
+
+Recent Contexts:
+
+{recent_contexts}
+
 User Message:
 
 {user_input}
 """
 
-    def extract(self, user_input):
+    def extract(self, user_input,context_manager):
 
-        prompt = self._build_prompt(user_input)
+        prompt = self._build_prompt(
+            user_input,
+            context_manager.get_topic(),
+            context_manager.get_subtopic(),
+            context_manager.get_recent()
+        )
 
         response = self.llm.ask_once(prompt)
 

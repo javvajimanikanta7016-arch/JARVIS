@@ -13,7 +13,7 @@ class ConversationSkill:
         if command["action"] != "conversation":
             return False
 
-        context = self.extractor.extract(command["target"])
+        context = self.extractor.extract(command["target"],self.context)
         context = json.loads(context)
         print(context)
 
