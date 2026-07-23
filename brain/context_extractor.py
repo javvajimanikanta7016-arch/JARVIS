@@ -1,3 +1,6 @@
+import json
+
+
 class ContextExtractor:
 
     def __init__(self, llm):
@@ -64,7 +67,5 @@ User Message:
             context_manager.get_subtopic(),
             context_manager.get_recent()
         )
-
         response = self.llm.ask_once(prompt)
-
-        return response
+        return json.loads(response)

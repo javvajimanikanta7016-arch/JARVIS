@@ -1,5 +1,5 @@
 from brain.context_extractor import ContextExtractor
-import json
+
 
 
 class ConversationSkill:
@@ -15,7 +15,6 @@ class ConversationSkill:
             return False
 
         context = self.extractor.extract(command["target"],self.context)
-        context = json.loads(context)
         print(context)
 
         if context.get("has_context"):
