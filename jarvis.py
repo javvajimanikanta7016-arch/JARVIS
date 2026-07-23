@@ -21,14 +21,12 @@ class Jarvis:
         self.brain = LLMClient("qwen3:4b")
         self.parser = CommandParser()
         self.memory_parser = MemoryParser()
+        self.context = ContextManager()
         self.router = Router(
             self.speaker,
-            self.brain
+            self.brain,
+            self.context
         )
-
-
-
-        self.context = ContextManager()
         self.memory = MemoryManager()
         self.notes = NoteManager()
 

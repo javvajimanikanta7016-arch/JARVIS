@@ -6,7 +6,7 @@ from skills.conversation_skill import ConversationSkill
 
 class Router:
 
-    def __init__(self, speaker,llm):
+    def __init__(self, speaker,llm,context_manager):
         self.speaker = speaker
         self.skills = [
             AppSkill(speaker),
@@ -15,7 +15,8 @@ class Router:
             MemorySkill(speaker),
             ConversationSkill(
                 speaker,
-                llm
+                llm,
+                context_manager
             )
         ]
 
