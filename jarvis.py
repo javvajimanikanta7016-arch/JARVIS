@@ -21,7 +21,13 @@ class Jarvis:
         self.brain = LLMClient("qwen3:4b")
         self.parser = CommandParser()
         self.memory_parser = MemoryParser()
-        self.router = Router(self.speaker)
+        self.router = Router(
+            self.speaker,
+            self.brain
+        )
+
+
+
         self.context = ContextManager()
         self.memory = MemoryManager()
         self.notes = NoteManager()
@@ -39,7 +45,6 @@ class Jarvis:
 
             if not user_input:
                 continue
-            self.context.update("last_user_input", user_input)
                 
 
             self.memory.add_message("user", user_input)
@@ -59,7 +64,7 @@ class Jarvis:
                     continue
 
             memory_command = self.memory_parser.parse(user_input)
-            print(memory_command)
+            
 
             if memory_command:
                 if memory_command["action"] == "remember":

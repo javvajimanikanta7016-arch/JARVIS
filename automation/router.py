@@ -2,17 +2,21 @@ from skills.app_skill import AppSkill
 from skills.search_skill import SearchSkill
 from skills.note_skill import NoteSkill
 from skills.memory_skill import MemorySkill
-
+from skills.conversation_skill import ConversationSkill
 
 class Router:
 
-    def __init__(self, speaker):
+    def __init__(self, speaker,llm):
         self.speaker = speaker
         self.skills = [
             AppSkill(speaker),
             SearchSkill(speaker),
             NoteSkill(speaker),
-            MemorySkill(speaker)
+            MemorySkill(speaker),
+            ConversationSkill(
+                speaker,
+                llm
+            )
         ]
 
     def handle(self, command):

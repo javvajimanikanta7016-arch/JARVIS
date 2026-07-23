@@ -1,5 +1,3 @@
-from urllib import response
-
 from ollama import chat
 
 
@@ -39,7 +37,6 @@ class LLMClient:
             }
         )
 
-        # Keep only recent history
         if len(self.messages) > 20:
             self.messages = [
                 self.messages[0],
@@ -49,6 +46,7 @@ class LLMClient:
         return reply
 
     def ask_once(self, prompt):
+
         response = chat(
             model=self.model,
             messages=[
@@ -59,4 +57,4 @@ class LLMClient:
             ],
         )
 
-        return response.message.content   
+        return response.message.content                         

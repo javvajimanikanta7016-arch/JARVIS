@@ -27,7 +27,10 @@ class CommandParser:
                 break
 
         if action is None:
-            return None
+                return {
+                    "action": "conversation",
+                    "target": text
+                } 
 
         target = " ".join(words[index + 1:])
 
