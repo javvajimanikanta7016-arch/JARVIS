@@ -6,6 +6,7 @@ class ConversationSkill:
 
     def __init__(self, speaker, llm, context_manager):
         self.speaker = speaker
+        self.llm = llm
         self.extractor = ContextExtractor(llm)
         self.context = context_manager
 
@@ -25,5 +26,9 @@ class ConversationSkill:
 
         print("Current Topic:", self.context.get_topic())
         print("Current Subtopic:", self.context.get_subtopic())
+
+        reply = self.llm.ask(command["target"])
+
+        self.speaker.speak(reply)
 
         return True
