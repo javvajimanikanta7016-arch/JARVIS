@@ -1,10 +1,7 @@
-from unicodedata import name
+
 from brain.llm import LLMClient
 from audio.listener import Listener
 from audio.speaker import Speaker
-from automation.app_controller import AppController
-from automation.web_controller import WebController
-from automation.search_controller import SearchController
 from automation.parser import CommandParser
 from automation.router import Router
 from memory.memory_manager import MemoryManager
@@ -13,6 +10,7 @@ from notes.note_manager import NoteManager
 from brain.context_manager import ContextManager
 from brain.conversation_summarizer import ConversationSummarizer
 from brain.learning_planner import LearningPlanner
+from brain.goal_planner import GoalPlanner
 
 class Jarvis:
 
@@ -25,6 +23,7 @@ class Jarvis:
         )
         self.context = ContextManager()
         self.learning_planner = LearningPlanner()
+        self.goal_planner = GoalPlanner()
         self.memory = MemoryManager()
         self.notes = NoteManager()
         self.parser = CommandParser()
@@ -68,8 +67,15 @@ class Jarvis:
             command = self.parser.parse(user_input)
 
             if command:
-                if self.router.handle(command):
-                    continue
+                plan = self.goal_planner.create_plan(command)
+
+                for step in plan:
+
+                    if self.router.handle(step):
+                       continue
+
+                continue
+
 
             memory_command = self.memory_parser.parse(user_input)
             

@@ -7,7 +7,9 @@ from skills.learning_skill import LearningSkill
 
 class Router:
 
-    def __init__(self, speaker,llm,context_manager,memory,summarizer,learning_planner):
+    def __init__(self, speaker,llm,context_manager,
+                 memory,summarizer,
+                 learning_planner):
         self.speaker = speaker
         self.skills = [
             AppSkill(speaker),

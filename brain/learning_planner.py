@@ -86,35 +86,6 @@ class LearningPlanner:
 
         return True
 
-    def next_topic(self, subject):
-
-        subject = subject.lower()
-
-        data = self.load()
-
-        if subject not in data:
-            return None
-
-        progress = data[subject]
-
-        roadmap = ROADMAPS[subject]
-
-        current = progress["current"]
-
-        if current not in roadmap:
-         return None
-
-        index = roadmap.index(current)
-
-        if index + 1 >= len(roadmap):
-         return None
-
-        progress["current"] = roadmap[index + 1]
-
-        data[subject] = progress
-        self.save(data)
-
-        return progress["current"]
 
     def progress(self, subject):
 
