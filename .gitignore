@@ -1,8 +1,16 @@
+# Python
 .venv/
 __pycache__/
 *.pyc
-.env
-.vscode/
-memory/user_memory.json
+
+# Runtime Memory
 memory/conversation_memory.json
+memory/conversation_summary.txt
+memory/user_memory.json
 notes/notes.json
+# Logs
+logs/
+
+# OS
+.DS_Store
+Thumbs.db

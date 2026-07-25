@@ -1,5 +1,4 @@
 from unicodedata import name
-
 from brain.llm import LLMClient
 from audio.listener import Listener
 from audio.speaker import Speaker
@@ -12,6 +11,8 @@ from memory.memory_manager import MemoryManager
 from memory.memory_parser import MemoryParser
 from notes.note_manager import NoteManager
 from brain.context_manager import ContextManager
+from brain.conversation_summarizer import ConversationSummarizer
+from brain.learning_planner import LearningPlanner
 
 class Jarvis:
 
@@ -19,16 +20,25 @@ class Jarvis:
         self.listener = Listener()
         self.speaker = Speaker()
         self.brain = LLMClient("qwen3:4b")
+        self.summarizer = ConversationSummarizer(
+           self.brain
+        )
+        self.context = ContextManager()
+        self.learning_planner = LearningPlanner()
+        self.memory = MemoryManager()
+        self.notes = NoteManager()
         self.parser = CommandParser()
         self.memory_parser = MemoryParser()
-        self.context = ContextManager()
         self.router = Router(
             self.speaker,
             self.brain,
-            self.context
+            self.context,
+            self.memory,
+            self.summarizer,
+            self.learning_planner
         )
-        self.memory = MemoryManager()
-        self.notes = NoteManager()
+        
+        
 
 
     def run(self):
@@ -66,49 +76,81 @@ class Jarvis:
 
             if memory_command:
                 if memory_command["action"] == "remember":
+
                     self.memory.remember(
+
                         memory_command["key"],
+
                         memory_command["value"]
                     )
                     self.speaker.speak("I'll remember that.")
+
                     continue
+
                 elif memory_command["action"] == "recall":
+
                     value = self.memory.recall(memory_command["key"])
+
                     if value:
+
                         self.speaker.speak(
                             f"Your {memory_command['key'].replace('_', ' ')} is {value}."
                         )
+
                     else:
+
                         self.speaker.speak("I don't remember that yet.")
+
                     continue
+
                 elif memory_command["action"] == "note":
+
                     self.notes.add_note(
                         memory_command["text"]
                     )
+
                     self.speaker.speak("Note saved.")
+
                     continue
+
                 elif memory_command["action"] == "show_notes":
+
                     notes = self.notes.get_notes()
+
                     if not notes:
+
                         self.speaker.speak("You don't have any notes.")
+
                     else:
+
                         for note in notes:
+
                             self.speaker.speak(note)
-                    continue                
+
+                    continue
+
                 elif memory_command["action"] == "find_note":
+
                     notes = self.notes.find_notes(
                         memory_command["keyword"]
                     )
+
                     if not notes:
+
                         self.speaker.speak("I couldn't find any matching notes.")
+
                     else:
+
                         for note in notes:
+
                             self.speaker.speak(note)
+
                     continue
 
 
 
             reply = self.brain.ask(user_input)
+            
             self.memory.add_message("assistant", reply)
 
             self.speaker.speak(reply)
