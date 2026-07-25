@@ -1,9 +1,18 @@
+from brain.task import Task
+
+
 class GoalPlanner:
 
     def create_plan(self, command):
 
-        # Default
-        plan = [command]
+        # Default plan
+        plan = [
+            Task(
+                1,
+                command["action"],
+                command["target"]
+            )
+        ]
 
         # Multi-step rule
         if (
@@ -18,15 +27,18 @@ class GoalPlanner:
 
             plan = [
 
-                {
-                    "action": "open",
-                    "target": first.strip()
-                },
+                Task(
+                    1,
+                    "open",
+                    first.strip()
+                ),
 
-                {
-                    "action": "search",
-                    "target": second.strip()
-                }
+                Task(
+                    2,
+                    "search",
+                    second.strip(),
+                    depends_on=[1]
+                )
 
             ]
 

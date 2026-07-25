@@ -69,12 +69,14 @@ class Jarvis:
             if command:
                 plan = self.goal_planner.create_plan(command)
 
-                for step in plan:
+            for task in plan:
 
-                    if self.router.handle(step):
-                       continue
+              if self.router.handle(task.to_command()):
+                 task.status = "completed"
+                 continue
 
-                continue
+              task.status = "failed"
+              break
 
 
             memory_command = self.memory_parser.parse(user_input)
