@@ -11,6 +11,7 @@ from brain.context_manager import ContextManager
 from brain.conversation_summarizer import ConversationSummarizer
 from brain.learning_planner import LearningPlanner
 from brain.goal_planner import GoalPlanner
+from brain.task_executor import TaskExecutor
 
 class Jarvis:
 
@@ -24,6 +25,7 @@ class Jarvis:
         self.context = ContextManager()
         self.learning_planner = LearningPlanner()
         self.goal_planner = GoalPlanner()
+        
         self.memory = MemoryManager()
         self.notes = NoteManager()
         self.parser = CommandParser()
@@ -37,7 +39,7 @@ class Jarvis:
             self.learning_planner
         )
         
-        
+        self.executor = TaskExecutor(self.router)
 
 
     def run(self):
@@ -67,16 +69,11 @@ class Jarvis:
             command = self.parser.parse(user_input)
 
             if command:
-                plan = self.goal_planner.create_plan(command)
+              plan = self.goal_planner.create_plan(command)
 
-            for task in plan:
+              self.executor.execute(plan)
 
-              if self.router.handle(task.to_command()):
-                 task.status = "completed"
-                 continue
-
-              task.status = "failed"
-              break
+              continue
 
 
             memory_command = self.memory_parser.parse(user_input)

@@ -88,13 +88,13 @@ class MemoryManager:
 
     def save_summary(self, summary):
 
-       with open(self.summary_file, "w") as file:
+       with open(self.summary_file, "w", encoding="utf-8") as file:
            file.write(summary)
 
 
     def load_summary(self):
 
-       with open(self.summary_file, "r") as file:
+       with open(self.summary_file, "r", encoding="utf-8") as file:
             return file.read()
 
 
