@@ -1,5 +1,6 @@
 from brain.task import Task
 from brain.sentence_splitter import SentenceSplitter
+from brain.dependency_builder import DependencyBuilder
 
 
 class TaskGenerator:
@@ -7,6 +8,8 @@ class TaskGenerator:
     def __init__(self):
 
         self.splitter = SentenceSplitter()
+
+        self.dependencies = DependencyBuilder()
 
     def generate(self, command):
 
@@ -16,8 +19,6 @@ class TaskGenerator:
 
         tasks = []
 
-        previous = None
-
         for i, part in enumerate(parts, start=1):
 
             words = part.split()
@@ -26,21 +27,14 @@ class TaskGenerator:
 
             target = " ".join(words[1:])
 
-            depends = []
-
-            if previous is not None:
-                depends = [previous]
-
             task = Task(
                 i,
                 action,
-                target,
-                depends
+                target
             )
 
             tasks.append(task)
 
-            previous = i
-
+        tasks = self.dependencies.build(tasks)
 
         return tasks

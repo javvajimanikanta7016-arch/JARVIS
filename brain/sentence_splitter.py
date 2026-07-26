@@ -1,31 +1,49 @@
 class SentenceSplitter:
 
+    CONNECTORS = {
+        "and",
+        "then",
+        "next",
+        "after"
+    }
+
     def split(self, text):
 
         text = text.lower().strip()
 
         parts = []
 
-        current = ""
+        current = []
 
         words = text.split()
 
-        for word in words:
+        skip_next = False
 
-            if word == "and":
+        for i, word in enumerate(words):
 
-                if current.strip():
+            if skip_next:
+                skip_next = False
+                continue
 
-                    parts.append(current.strip())
+            if word in self.CONNECTORS:
 
-                current = ""
+                if current:
+                    parts.append(" ".join(current))
+                    current = []
+
+                # Handle "after that"
+                if (
+                    word == "after"
+                    and i + 1 < len(words)
+                    and words[i + 1] == "that"
+                ):
+                    skip_next = True
 
             else:
 
-                current += word + " "
+                current.append(word)
 
-        if current.strip():
-
-            parts.append(current.strip())
+        if current:
+            parts.append(" ".join(current))
 
         return parts
