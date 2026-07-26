@@ -16,6 +16,8 @@ class Task:
 
         self.status = "pending"
 
+        self.type = "general"
+
         self.depends_on = depends_on or []
 
         self.result = None

@@ -1,7 +1,7 @@
 from brain.task import Task
 from brain.sentence_splitter import SentenceSplitter
 from brain.dependency_builder import DependencyBuilder
-
+from brain.task_classifier import TaskClassifier
 
 class TaskGenerator:
 
@@ -10,6 +10,8 @@ class TaskGenerator:
         self.splitter = SentenceSplitter()
 
         self.dependencies = DependencyBuilder()
+
+        self.classifier = TaskClassifier()
 
     def generate(self, command):
 
@@ -35,6 +37,8 @@ class TaskGenerator:
 
             tasks.append(task)
 
+        tasks = self.classifier.classify(tasks)
+ 
         tasks = self.dependencies.build(tasks)
 
         return tasks
