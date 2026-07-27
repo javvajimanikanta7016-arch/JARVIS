@@ -12,6 +12,7 @@ from brain.conversation_summarizer import ConversationSummarizer
 from brain.learning_planner import LearningPlanner
 from brain.goal_planner import GoalPlanner
 from brain.task_executor import TaskExecutor
+from brain.capability_selector import CapabilitySelector
 
 class Jarvis:
 
@@ -25,6 +26,7 @@ class Jarvis:
         self.context = ContextManager()
         self.learning_planner = LearningPlanner()
         self.goal_planner = GoalPlanner()
+        self.capability_selector = CapabilitySelector()
         
         self.memory = MemoryManager()
         self.notes = NoteManager()
@@ -69,11 +71,18 @@ class Jarvis:
             command = self.parser.parse(user_input)
 
             if command:
-              plan = self.goal_planner.create_plan(command)
 
-              self.executor.execute(plan)
+                capability = self.capability_selector.select(command)
 
-              continue
+                print(
+                    f"[Capability] {capability}"
+                )
+
+                plan = self.goal_planner.create_plan(command)
+
+                self.executor.execute(plan)
+
+                continue
 
 
             memory_command = self.memory_parser.parse(user_input)
