@@ -5,12 +5,29 @@ class DependencyBuilder:
         if not tasks:
             return tasks
 
-        for i in range(len(tasks)):
+        # First task never depends on anything
+        tasks[0].depends_on = []
 
-            if i == 0:
-                tasks[i].depends_on = []
+        for i in range(1, len(tasks)):
 
-            else:
-                tasks[i].depends_on = [tasks[i - 1].id]
+            current = tasks[i]
+            previous = tasks[i - 1]
+
+            # Default
+            current.depends_on = []
+
+            # Learning depends on searching
+            if (
+                previous.type == "search"
+                and current.type == "learning"
+            ):
+                current.depends_on = [previous.id]
+
+            # Search depends on opening an application
+            elif (
+                previous.type == "automation"
+                and current.type == "search"
+            ):
+                current.depends_on = [previous.id]
 
         return tasks
