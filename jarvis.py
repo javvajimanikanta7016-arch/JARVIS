@@ -13,6 +13,7 @@ from brain.learning_planner import LearningPlanner
 from brain.goal_planner import GoalPlanner
 from brain.task_executor import TaskExecutor
 from brain.capability_selector import CapabilitySelector
+from brain.reasoning_engine import ReasoningEngine
 from brain.workflow_selector import WorkflowSelector
 from brain.thought_engine import ThoughtEngine
 
@@ -29,6 +30,7 @@ class Jarvis:
         self.learning_planner = LearningPlanner()
         self.goal_planner = GoalPlanner()
         self.capability_selector = CapabilitySelector()
+        self.reasoning_engine = ReasoningEngine()
         self.workflow_selector = WorkflowSelector()
         self.thought_engine = ThoughtEngine()
         self.memory = MemoryManager()
@@ -77,28 +79,40 @@ class Jarvis:
 
                 capability = self.capability_selector.select(command)
 
+                print(f"[Capability] {capability}")
+
                 workflow = self.workflow_selector.select(
                     capability
                 )
 
-                print(
-                    f"[Capability] {capability}"
+                print(f"[Workflow] {workflow}")
+
+# ← ADD IT HERE
+                reason = self.reasoning_engine.reason(
+                    capability,
+                    workflow,
+                    command
                 )
 
-                print(
-                    f"[Workflow] {workflow}"
+                self.reasoning_engine.display(reason)
+
+
+# Thought Engine comes AFTER this
+                thought = self.thought_engine.think(
+                    command,
+                    capability,
+                    workflow
                 )
 
-                thought = self.thought_engine.think(command,capability,workflow)
-
-                self.thought_engine.display(thought)
+                self.thought_engine.display(
+                    thought
+                )
 
                 plan = self.goal_planner.create_plan(command)
 
                 self.executor.execute(plan)
 
                 continue
-
 
             memory_command = self.memory_parser.parse(user_input)
             
