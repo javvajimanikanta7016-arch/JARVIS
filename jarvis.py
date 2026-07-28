@@ -13,6 +13,8 @@ from brain.learning_planner import LearningPlanner
 from brain.goal_planner import GoalPlanner
 from brain.task_executor import TaskExecutor
 from brain.capability_selector import CapabilitySelector
+from brain.workflow_selector import WorkflowSelector
+from brain.thought_engine import ThoughtEngine
 
 class Jarvis:
 
@@ -27,7 +29,8 @@ class Jarvis:
         self.learning_planner = LearningPlanner()
         self.goal_planner = GoalPlanner()
         self.capability_selector = CapabilitySelector()
-        
+        self.workflow_selector = WorkflowSelector()
+        self.thought_engine = ThoughtEngine()
         self.memory = MemoryManager()
         self.notes = NoteManager()
         self.parser = CommandParser()
@@ -74,9 +77,21 @@ class Jarvis:
 
                 capability = self.capability_selector.select(command)
 
+                workflow = self.workflow_selector.select(
+                    capability
+                )
+
                 print(
                     f"[Capability] {capability}"
                 )
+
+                print(
+                    f"[Workflow] {workflow}"
+                )
+
+                thought = self.thought_engine.think(command,capability,workflow)
+
+                self.thought_engine.display(thought)
 
                 plan = self.goal_planner.create_plan(command)
 
