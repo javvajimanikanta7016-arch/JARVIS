@@ -2,14 +2,50 @@ class ReasoningEngine:
 
     def reason(self, capability, workflow, command):
 
+        decision = self.make_decision(
+            capability,
+            command
+        )
+
         reason = {
             "goal": f"{command['action']} {command['target']}",
             "capability": capability,
             "workflow": workflow,
-            "decision": "Proceed with execution."
+            "decision": decision
         }
 
         return reason
+
+    def make_decision(
+        self,
+        capability,
+        command
+    ):
+
+        action = command["action"]
+        target = command["target"]
+
+        if not target.strip():
+
+            return "Ask user for clarification."
+
+        if capability == "automation":
+
+            return "Execute automation workflow."
+
+        if capability == "search":
+
+            return "Execute search workflow."
+
+        if capability == "learning":
+
+            return "Start teaching workflow."
+
+        if capability == "conversation":
+
+            return "Respond conversationally."
+
+        return "Proceed with execution."
 
     def display(self, reason):
 
@@ -23,3 +59,6 @@ class ReasoningEngine:
         print(f"Decision   : {reason['decision']}")
 
         print("━━━━━━━━━━━━━━━━━━━━━━\n")
+
+    def should_execute(self, reason):
+        return reason["decision"] != "Ask user for clarification."

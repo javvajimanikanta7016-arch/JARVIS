@@ -96,16 +96,18 @@ class Jarvis:
 
                 self.reasoning_engine.display(reason)
 
+                if not self.reasoning_engine.should_execute(reason):
 
-# Thought Engine comes AFTER this
+                    self.speaker.speak(
+                        "Could you please clarify your request?"
+                    )
+
+                    continue
+
                 thought = self.thought_engine.think(
                     command,
                     capability,
                     workflow
-                )
-
-                self.thought_engine.display(
-                    thought
                 )
 
                 plan = self.goal_planner.create_plan(command)
