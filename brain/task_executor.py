@@ -2,6 +2,7 @@ from brain.retry_manager import RetryManager
 from brain.event_logger import EventLogger
 from brain.failure_analyzer import FailureAnalyzer
 from brain.reflection_engine import ReflectionEngine
+from brain.reflection_memory import ReflectionMemory
 
 class TaskExecutor:
 
@@ -9,6 +10,7 @@ class TaskExecutor:
 
         self.router = router
         self.reflection = ReflectionEngine()
+        self.reflection_memory = ReflectionMemory()
         self.retry_manager = RetryManager(
             router
         )
@@ -44,6 +46,10 @@ class TaskExecutor:
                 reflection
                 )
 
+                self.reflection_memory.add(
+                    reflection
+                )
+
                 continue
 
             decision = self.failure_analyzer.analyze(task)
@@ -74,6 +80,10 @@ class TaskExecutor:
             )
 
             self.reflection.display(
+            reflection
+            )
+
+            self.reflection_memory.add(
             reflection
             )
 
