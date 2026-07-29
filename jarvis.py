@@ -16,6 +16,7 @@ from brain.capability_selector import CapabilitySelector
 from brain.reasoning_engine import ReasoningEngine
 from brain.workflow_selector import WorkflowSelector
 from brain.thought_engine import ThoughtEngine
+from brain.user_model.user_model_manager import UserModelManager
 
 class Jarvis:
 
@@ -29,6 +30,7 @@ class Jarvis:
         self.context = ContextManager()
         self.learning_planner = LearningPlanner()
         self.goal_planner = GoalPlanner()
+        self.user_model = UserModelManager()
         self.capability_selector = CapabilitySelector()
         self.reasoning_engine = ReasoningEngine()
         self.workflow_selector = WorkflowSelector()
@@ -64,6 +66,39 @@ class Jarvis:
                 
 
             self.memory.add_message("user", user_input)
+
+            event = self.user_model.observe_goal(
+                user_input
+            )
+
+            if event:
+
+                if event["type"] == "goal_added":
+
+                    self.speaker.speak(
+
+                        f"I've added '{event['goal']}' to your long-term goals."
+
+                    )
+
+                    continue
+
+                elif event["type"] == "goal_exists":
+
+                    self.speaker.speak(
+
+                        "I already know that's one of your long-term goals."
+
+                    )
+
+                    continue
+         
+            print("\n[User Model]")
+            print(
+                self.user_model.get_profile(
+                    "goals"
+                )
+            )
             
             if user_input.lower() in [
                 "exit",
@@ -194,8 +229,11 @@ class Jarvis:
 
 
 
-            reply = self.brain.ask(user_input)
-            
-            self.memory.add_message("assistant", reply)
+        reply = self.brain.ask_once(user_input)
 
-            self.speaker.speak(reply)
+        self.memory.add_message(
+            "assistant",
+            reply
+        )
+
+        self.speaker.speak(reply)

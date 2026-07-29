@@ -21,8 +21,13 @@ class MemorySearch:
             if score > best_score:
                 best_score = score
                 best_memory = memory
-        if best_memory == 0:
+        if best_memory is None:
             return None
+
+        print("Query:", query)
+        print("Best Score:", best_score)
+        print("Best Memory:", best_memory)
+
         return best_memory    
 
 

@@ -50,4 +50,4 @@ class ConversationEngine:
         )
 
 
-        return self.llm.ask(prompt)
+        return self.llm.ask_once(prompt)

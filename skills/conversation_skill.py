@@ -22,11 +22,9 @@ class ConversationSkill:
         if command["action"] != "conversation":
             return False
 
-        self.learning_planner.start_learning("python")
-
-        topic = self.learning_planner.current_topic("python")
-
-        reply = self.engine.process(f"Teach me python.\nCurrent_topic: {topic}")
+        reply = self.engine.process(
+            command["target"]
+        )
 
         self.memory.add_message(
             "assistant",
