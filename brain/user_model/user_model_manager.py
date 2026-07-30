@@ -85,6 +85,33 @@ class UserModelManager:
 
                 }
 
+    def update_preferences(self, preferences):
+
+        for key, value in preferences.items():
+
+            self.user.preferences.update(
+                key,
+                value
+            )
+
+    def update_preferences(self, preferences):
+
+        for profile, values in preferences.items():
+
+            if hasattr(self.user, profile):
+
+                selected_profile = getattr(
+                    self.user,
+                    profile
+                )
+
+                for key, value in values.items():
+
+                        selected_profile.update(
+                            key,
+                            value
+                        ) 
+
         return None
 
     

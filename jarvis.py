@@ -17,6 +17,8 @@ from brain.reasoning_engine import ReasoningEngine
 from brain.workflow_selector import WorkflowSelector
 from brain.thought_engine import ThoughtEngine
 from brain.user_model.user_model_manager import UserModelManager
+from brain.user_model.behavior_tracker import BehaviorTracker
+from brain.user_model.preference_learner import PreferenceLearner
 
 class Jarvis:
 
@@ -31,6 +33,8 @@ class Jarvis:
         self.learning_planner = LearningPlanner()
         self.goal_planner = GoalPlanner()
         self.user_model = UserModelManager()
+        self.behavior_tracker = BehaviorTracker()
+        self.preference_learner = PreferenceLearner()
         self.capability_selector = CapabilitySelector()
         self.reasoning_engine = ReasoningEngine()
         self.workflow_selector = WorkflowSelector()
@@ -66,6 +70,17 @@ class Jarvis:
                 
 
             self.memory.add_message("user", user_input)
+
+            self.behavior_tracker.observe(user_input)
+
+            preferences = self.preference_learner.learn(
+                self.behavior_tracker.behaviors
+            )
+
+
+            self.user_model.update_preferences(
+                preferences
+            )
 
             event = self.user_model.observe_goal(
                 user_input
@@ -226,14 +241,3 @@ class Jarvis:
                             self.speaker.speak(note)
 
                     continue
-
-
-
-        reply = self.brain.ask_once(user_input)
-
-        self.memory.add_message(
-            "assistant",
-            reply
-        )
-
-        self.speaker.speak(reply)
