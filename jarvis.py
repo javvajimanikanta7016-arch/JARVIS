@@ -19,6 +19,8 @@ from brain.thought_engine import ThoughtEngine
 from brain.user_model.user_model_manager import UserModelManager
 from brain.user_model.behavior_tracker import BehaviorTracker
 from brain.user_model.preference_learner import PreferenceLearner
+from brain.ambiguity_detector import AmbiguityDetector
+from brain.pending_request_manager import PendingRequestManager
 
 class Jarvis:
 
@@ -39,6 +41,8 @@ class Jarvis:
         self.reasoning_engine = ReasoningEngine()
         self.workflow_selector = WorkflowSelector()
         self.thought_engine = ThoughtEngine()
+        self.ambiguity_detector = AmbiguityDetector()
+        self.pending_request = PendingRequestManager()
         self.memory = MemoryManager()
         self.notes = NoteManager()
         self.parser = CommandParser()
@@ -65,9 +69,28 @@ class Jarvis:
 
             user_input = self.listener.listen()
 
+            if self.pending_request.has_pending():
+
+                answer = user_input.lower()
+
+                options = [
+                    "python",
+                    "c++",
+                    "java",
+                    "ai",
+                    "mathematics",
+                ]
+
+                if answer in options:
+
+                    original = self.pending_request.get()
+
+                    user_input = f"{original} in {answer}"
+
+                    self.pending_request.clear()
+
             if not user_input:
                 continue
-                
 
             self.memory.add_message("user", user_input)
 
@@ -76,7 +99,6 @@ class Jarvis:
             preferences = self.preference_learner.learn(
                 self.behavior_tracker.behaviors
             )
-
 
             self.user_model.update_preferences(
                 preferences
@@ -91,30 +113,22 @@ class Jarvis:
                 if event["type"] == "goal_added":
 
                     self.speaker.speak(
-
                         f"I've added '{event['goal']}' to your long-term goals."
-
                     )
-
                     continue
 
                 elif event["type"] == "goal_exists":
 
                     self.speaker.speak(
-
                         "I already know that's one of your long-term goals."
-
                     )
-
                     continue
-         
+
             print("\n[User Model]")
             print(
-                self.user_model.get_profile(
-                    "goals"
-                )
+                self.user_model.get_profile("goals")
             )
-            
+
             if user_input.lower() in [
                 "exit",
                 "quit",
@@ -123,11 +137,17 @@ class Jarvis:
                 self.speaker.speak("Goodbye!")
                 break
 
+            # -------------------------
+            # Parse command
+            # -------------------------
+
             command = self.parser.parse(user_input)
 
             if command:
 
-                capability = self.capability_selector.select(command)
+                capability = self.capability_selector.select(
+                    command
+                )
 
                 print(f"[Capability] {capability}")
 
@@ -137,7 +157,6 @@ class Jarvis:
 
                 print(f"[Workflow] {workflow}")
 
-# ← ADD IT HERE
                 reason = self.reasoning_engine.reason(
                     capability,
                     workflow,
@@ -146,13 +165,32 @@ class Jarvis:
 
                 self.reasoning_engine.display(reason)
 
-                if not self.reasoning_engine.should_execute(reason):
-
+                if not self.reasoning_engine.should_execute(
+                    reason
+                ):
                     self.speaker.speak(
                         "Could you please clarify your request?"
                     )
-
                     continue
+
+                if capability == "conversation":
+
+                    result = self.ambiguity_detector.detect(
+                        command["target"],
+                        self.context
+                    )
+
+                    if result["clarify"]:
+
+                        self.pending_request.set(
+                        command["target"]
+                        )
+
+                        self.speaker.speak(
+                            f"Are you asking about {result['term']} in Python, C++, Java, AI, or Mathematics?"
+                        )
+
+                        continue
 
                 thought = self.thought_engine.think(
                     command,
@@ -160,41 +198,54 @@ class Jarvis:
                     workflow
                 )
 
-                plan = self.goal_planner.create_plan(command)
+                plan = self.goal_planner.create_plan(
+                    command
+                )
 
                 self.executor.execute(plan)
 
                 continue
 
-            memory_command = self.memory_parser.parse(user_input)
-            
+            # -------------------------
+            # Memory commands
+            # -------------------------
+
+            memory_command = self.memory_parser.parse(
+                user_input
+            )
 
             if memory_command:
+
                 if memory_command["action"] == "remember":
 
                     self.memory.remember(
-
                         memory_command["key"],
-
                         memory_command["value"]
                     )
-                    self.speaker.speak("I'll remember that.")
+
+                    self.speaker.speak(
+                        "I'll remember that."
+                    )
 
                     continue
 
                 elif memory_command["action"] == "recall":
 
-                    value = self.memory.recall(memory_command["key"])
+                    value = self.memory.recall(
+                        memory_command["key"]
+                    )
 
                     if value:
 
                         self.speaker.speak(
-                            f"Your {memory_command['key'].replace('_', ' ')} is {value}."
+                            f"Your {memory_command['key'].replace('_',' ')} is {value}."
                         )
 
                     else:
 
-                        self.speaker.speak("I don't remember that yet.")
+                        self.speaker.speak(
+                            "I don't remember that yet."
+                        )
 
                     continue
 
@@ -204,7 +255,9 @@ class Jarvis:
                         memory_command["text"]
                     )
 
-                    self.speaker.speak("Note saved.")
+                    self.speaker.speak(
+                        "Note saved."
+                    )
 
                     continue
 
@@ -214,12 +267,13 @@ class Jarvis:
 
                     if not notes:
 
-                        self.speaker.speak("You don't have any notes.")
+                        self.speaker.speak(
+                            "You don't have any notes."
+                        )
 
                     else:
 
                         for note in notes:
-
                             self.speaker.speak(note)
 
                     continue
@@ -232,12 +286,13 @@ class Jarvis:
 
                     if not notes:
 
-                        self.speaker.speak("I couldn't find any matching notes.")
+                        self.speaker.speak(
+                            "I couldn't find any matching notes."
+                        )
 
                     else:
 
                         for note in notes:
-
                             self.speaker.speak(note)
 
                     continue

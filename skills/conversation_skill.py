@@ -3,7 +3,15 @@ from brain.conversation_engine import ConversationEngine
 
 class ConversationSkill:
 
-    def __init__(self, speaker, llm, context_manager, memory,summarizer,learning_planner):
+    def __init__(
+        self,
+        speaker,
+        llm,
+        context_manager,
+        memory,
+        summarizer,
+        learning_planner
+    ):
 
         self.speaker = speaker
 
@@ -13,10 +21,10 @@ class ConversationSkill:
             memory,
             learning_planner
         )
+
         self.memory = memory
-        self.learning_planner = learning_planner
         self.summarizer = summarizer
-        
+
     def execute(self, command):
 
         if command["action"] != "conversation":
@@ -30,17 +38,23 @@ class ConversationSkill:
             "assistant",
             reply
         )
-        conversation = self.memory.load_conversation()
 
-        if len(conversation) >= 4:
+        if self.memory.messages_since_summary >= 10:
 
-           summary = self.summarizer.summarize(
-               conversation
-        )
+            conversation = self.memory.load_conversation()
 
-        self.memory.save_summary(summary)
+            summary = self.summarizer.summarize(
+                conversation
+            )
 
-        self.memory.trim_conversation()
+            self.memory.save_summary(
+                summary
+            )
+
+            self.memory.trim_conversation()
+
+            self.memory.messages_since_summary = 0
+
         self.speaker.speak(reply)
 
         return True

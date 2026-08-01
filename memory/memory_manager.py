@@ -12,6 +12,8 @@ class MemoryManager:
         self.summary_file = "memory/conversation_summary.txt"
         self.search = MemorySearch()
 
+        self.messages_since_summary = 0
+
         if not os.path.exists(self.summary_file):
            with open(self.summary_file, "w") as file:
                file.write("")        
@@ -80,6 +82,8 @@ class MemoryManager:
 
         with open(self.conversation_file, "w") as file:
             json.dump(conversation, file, indent=4)
+
+        self.messages_since_summary += 1
 
     def load_conversation(self):
 

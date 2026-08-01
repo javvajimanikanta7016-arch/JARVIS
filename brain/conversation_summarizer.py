@@ -1,7 +1,6 @@
 class ConversationSummarizer:
 
     def __init__(self, llm):
-
         self.llm = llm
 
     def summarize(self, conversation):
@@ -9,24 +8,38 @@ class ConversationSummarizer:
         history = ""
 
         for message in conversation:
-
             history += (
                 f"{message['role']}: "
                 f"{message['text']}\n"
             )
 
         prompt = f"""
-Summarize this conversation.
+You are summarizing a conversation for long-term memory.
 
-Keep only important facts.
+Write ONLY factual information.
 
-Include:
+Rules:
 
-- Topics discussed
-- User goals
-- Important conclusions
+- Do NOT guess.
+- Do NOT infer user goals.
+- Do NOT infer personality.
+- Do NOT infer preferences.
+- Do NOT speculate.
+- Ignore greetings.
+- Ignore "exit", "bye", and similar messages.
+- Ignore temporary actions.
+- Include only information that will still be useful in future conversations.
 
-Ignore greetings and small talk.
+Output exactly this format:
+
+Topics:
+- ...
+
+Facts:
+- ...
+
+Pending:
+- ...
 
 Conversation:
 
