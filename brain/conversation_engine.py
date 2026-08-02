@@ -6,10 +6,11 @@ from brain.prompt_builder import PromptBuilder
 
 class ConversationEngine:
 
-    def __init__(self, llm, context_manager,memory,learning_planner):
+    def __init__(self, llm, context_manager,session_manager,memory,learning_planner):
 
         self.llm = llm
         self.context = context_manager
+        self.session_manager = session_manager
         self.memory = memory
         self.learning_planner = learning_planner
 
@@ -46,16 +47,17 @@ class ConversationEngine:
 
         learning = None
 
-        if self.context.get_topic() == "python":
+        session = self.session_manager.get()
 
-           lesson = self.learning_planner.current_topic("python")
+        if session and session["type"] == "learning":
+            learning = {
+                "subject": session["subject"],
+                "lesson": session["lesson"]
+            }
 
-           if lesson:
-
-               learning = {
-                    "subject": "python",
-                    "lesson": lesson
-               }
+        # -----------------------------------
+        # ALWAYS build the prompt
+        # -----------------------------------
 
         t = time.perf_counter()
 
@@ -65,9 +67,13 @@ class ConversationEngine:
             summary,
             self.context,
             learning
-        ) 
+        )
 
         print(f"PromptBuilder: {time.perf_counter() - t:.3f}s")
+
+        # -----------------------------------
+        # ALWAYS call the LLM
+        # -----------------------------------
 
         t = time.perf_counter()
 

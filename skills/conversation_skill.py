@@ -8,16 +8,23 @@ class ConversationSkill:
         speaker,
         llm,
         context_manager,
+        state_manager,
+        session_manager,
+        ambiguity_detector,
         memory,
         summarizer,
         learning_planner
     ):
 
         self.speaker = speaker
+        self.state_manager = state_manager
+        self.session_manager = session_manager
+        self.ambiguity_detector = ambiguity_detector
 
         self.engine = ConversationEngine(
             llm,
             context_manager,
+            session_manager,
             memory,
             learning_planner
         )
@@ -29,6 +36,24 @@ class ConversationSkill:
 
         if command["action"] != "conversation":
             return False
+
+        result = self.ambiguity_detector.detect(
+            command["target"],
+            self.engine.context
+        )
+
+        if result["clarify"]:
+
+            self.state_manager.set_pending(
+                "domain",
+                result["term"]
+            )
+
+            self.speaker.speak(
+                f"Are you asking about {result['term']} in Python, C++, Java, AI, or Mathematics?"
+            )
+
+            return True
 
         reply = self.engine.process(
             command["target"]

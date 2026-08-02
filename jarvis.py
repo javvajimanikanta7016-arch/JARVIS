@@ -21,6 +21,8 @@ from brain.user_model.behavior_tracker import BehaviorTracker
 from brain.user_model.preference_learner import PreferenceLearner
 from brain.ambiguity_detector import AmbiguityDetector
 from brain.pending_request_manager import PendingRequestManager
+from brain.conversation_state_manager import ConversationStateManager
+from brain.session_manager import SessionManager
 
 class Jarvis:
 
@@ -32,6 +34,8 @@ class Jarvis:
            self.brain
         )
         self.context = ContextManager()
+        self.state = ConversationStateManager()
+        self.session = SessionManager()
         self.learning_planner = LearningPlanner()
         self.goal_planner = GoalPlanner()
         self.user_model = UserModelManager()
@@ -51,6 +55,9 @@ class Jarvis:
             self.speaker,
             self.brain,
             self.context,
+            self.state,
+            self.session,
+            self.ambiguity_detector,
             self.memory,
             self.summarizer,
             self.learning_planner
@@ -141,7 +148,20 @@ class Jarvis:
             # Parse command
             # -------------------------
 
-            command = self.parser.parse(user_input)
+            question, value = self.state.get_pending()
+
+            if question == "domain":
+
+                command = {
+                    "action": "conversation",
+                    "target": f"{value} in {user_input}"
+                }
+
+                self.state.clear_pending()
+
+            else:
+
+                command = self.parser.parse(user_input)
 
             if command:
 
@@ -173,24 +193,16 @@ class Jarvis:
                     )
                     continue
 
-                if capability == "conversation":
+                # -------------------------
+                # Pause active learning
+                # -------------------------
 
-                    result = self.ambiguity_detector.detect(
-                        command["target"],
-                        self.context
-                    )
-
-                    if result["clarify"]:
-
-                        self.pending_request.set(
-                        command["target"]
-                        )
-
-                        self.speaker.speak(
-                            f"Are you asking about {result['term']} in Python, C++, Java, AI, or Mathematics?"
-                        )
-
-                        continue
+                if (
+                    self.session.is_active()
+                    and self.session.get()["type"] == "learning"
+                    and capability != "conversation"
+                ):
+                    self.session.pause()
 
                 thought = self.thought_engine.think(
                     command,
@@ -201,6 +213,27 @@ class Jarvis:
                 plan = self.goal_planner.create_plan(
                     command
                 )
+
+                # -------------------------
+                # Start learning session
+                # -------------------------
+
+                if (
+                    capability == "conversation"
+                    and self.context.get_topic() == "python"
+                ):
+
+                    lesson = self.learning_planner.current_topic("python")
+
+                    if lesson:
+
+                        self.session.start(
+                            "learning",
+                            subject="python",
+                            lesson=lesson
+                        )
+
+                # -------------------------
 
                 self.executor.execute(plan)
 
