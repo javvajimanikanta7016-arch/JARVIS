@@ -12,7 +12,7 @@ class CapabilitySelector:
 
             return "search"
 
-        if action == "learn":
+        if action == "learning":
 
             return "learning"
 

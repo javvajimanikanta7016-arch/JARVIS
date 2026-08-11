@@ -79,7 +79,9 @@ class LearningPlanner:
             index = roadmap.index(current)
 
             if index + 1 < len(roadmap):
-             progress["current"] = roadmap[index + 1]
+                progress["current"] = roadmap[index + 1]
+            else:
+                progress["current"] = None
 
         data[subject] = progress
         self.save(data)
@@ -108,3 +110,41 @@ class LearningPlanner:
           "total": total,
           "percentage": percentage
         }
+
+    def is_completed(self, subject):
+
+        subject = subject.lower()
+
+        data = self.load()
+
+        if subject not in data:
+            return False
+
+        return data[subject]["current"] is None
+
+    def completed_topics(self, subject):
+
+        subject = subject.lower()
+
+        data = self.load()
+
+        if subject not in data:
+            return []
+
+        return data[subject]["completed"]
+
+    def reset(self, subject):
+
+        subject = subject.lower()
+
+        data = self.load()
+
+        if subject not in data:
+            return
+
+        data[subject] = {
+            "completed": [],
+            "current": ROADMAPS[subject][0]
+        }
+
+        self.save(data)

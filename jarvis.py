@@ -23,6 +23,15 @@ from brain.ambiguity_detector import AmbiguityDetector
 from brain.pending_request_manager import PendingRequestManager
 from brain.conversation_state_manager import ConversationStateManager
 from brain.session_manager import SessionManager
+from brain.conversation_engine import ConversationEngine
+from brain.conversation_orchestrator import ConversationOrchestrator
+from brain.knowledge.knowledge_graph import KnowledgeGraph
+from brain.learning.learning_manager import LearningManager
+from brain.learning.lesson_generator import LessonGenerator
+from brain.learning.quiz_generator import QuizGenerator
+from brain.learning.answer_evaluator import AnswerEvaluator
+from brain.learning.quiz_generator import QuizGenerator
+from brain.learning.answer_evaluator import AnswerEvaluator
 
 class Jarvis:
 
@@ -37,6 +46,21 @@ class Jarvis:
         self.state = ConversationStateManager()
         self.session = SessionManager()
         self.learning_planner = LearningPlanner()
+        self.knowledge_graph = KnowledgeGraph()
+        self.lesson_generator = LessonGenerator(
+            self.brain
+        )
+        self.quiz_generator = QuizGenerator()
+        self.answer_evaluator = AnswerEvaluator()
+        self.learning_manager = LearningManager(
+            self.learning_planner,
+            self.knowledge_graph,
+            self.session,
+            self.lesson_generator,
+            self.quiz_generator,
+            self.answer_evaluator,
+            self.brain
+        )
         self.goal_planner = GoalPlanner()
         self.user_model = UserModelManager()
         self.behavior_tracker = BehaviorTracker()
@@ -51,6 +75,25 @@ class Jarvis:
         self.notes = NoteManager()
         self.parser = CommandParser()
         self.memory_parser = MemoryParser()
+        self.conversation_engine = ConversationEngine(
+            self.brain,
+            self.context,
+            self.memory,
+            self.learning_manager
+        )
+
+        self.orchestrator = ConversationOrchestrator(
+            self.conversation_engine,
+            self.ambiguity_detector,
+            self.pending_request,
+            self.state,
+            self.session,
+            self.learning_planner,
+            self.memory,
+            self.summarizer,
+            self.speaker
+        )
+
         self.router = Router(
             self.speaker,
             self.brain,
@@ -60,10 +103,12 @@ class Jarvis:
             self.ambiguity_detector,
             self.memory,
             self.summarizer,
-            self.learning_planner
+            self.learning_manager,
+            self.orchestrator
         )
         
         self.executor = TaskExecutor(self.router)
+        
 
 
     def run(self):
@@ -76,25 +121,7 @@ class Jarvis:
 
             user_input = self.listener.listen()
 
-            if self.pending_request.has_pending():
-
-                answer = user_input.lower()
-
-                options = [
-                    "python",
-                    "c++",
-                    "java",
-                    "ai",
-                    "mathematics",
-                ]
-
-                if answer in options:
-
-                    original = self.pending_request.get()
-
-                    user_input = f"{original} in {answer}"
-
-                    self.pending_request.clear()
+            user_input = self.orchestrator.resolve_pending(user_input)
 
             if not user_input:
                 continue
@@ -197,13 +224,6 @@ class Jarvis:
                 # Pause active learning
                 # -------------------------
 
-                if (
-                    self.session.is_active()
-                    and self.session.get()["type"] == "learning"
-                    and capability != "conversation"
-                ):
-                    self.session.pause()
-
                 thought = self.thought_engine.think(
                     command,
                     capability,
@@ -216,23 +236,6 @@ class Jarvis:
 
                 # -------------------------
                 # Start learning session
-                # -------------------------
-
-                if (
-                    capability == "conversation"
-                    and self.context.get_topic() == "python"
-                ):
-
-                    lesson = self.learning_planner.current_topic("python")
-
-                    if lesson:
-
-                        self.session.start(
-                            "learning",
-                            subject="python",
-                            lesson=lesson
-                        )
-
                 # -------------------------
 
                 self.executor.execute(plan)

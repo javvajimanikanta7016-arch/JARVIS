@@ -2,8 +2,12 @@
     "python": {
         "completed": [
             "variables",
-            "data types"
+            "data types",
+            "operators",
+            "if statements",
+            "loops",
+            "lists"
         ],
-        "current": "operators"
+        "current": "tuples"
     }
 }

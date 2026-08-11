@@ -1,20 +1,16 @@
 class TaskClassifier:
 
     TYPES = {
-
         "open": "automation",
-
         "search": "search",
 
         "teach": "learning",
-
         "learn": "learning",
+        "learning": "learning",
 
         "remember": "memory",
-
         "note": "note",
-
-        "save": "note"
+        "save": "note",
     }
 
     def classify(self, tasks):
