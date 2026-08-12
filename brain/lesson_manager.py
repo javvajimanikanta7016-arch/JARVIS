@@ -35,3 +35,8 @@ class LessonManager:
             return "previous"
 
         return "future"
+
+    def cancel_quiz(self):
+        self.quiz_question = None
+        self.quiz_lesson = None
+        self.waiting_for_answer = False

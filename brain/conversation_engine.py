@@ -19,41 +19,44 @@ class ConversationEngine:
         )
         self.prompt_builder = PromptBuilder()
 
-    def process(self, user_input, include_learning=False):
-
+    def process(self, user_input, is_learning_request=False):
         t = time.perf_counter()
 
         context = self.extractor.extract(
             user_input,
             self.context
-         )
+        )
 
-        print(f"ContextExtractor: {time.perf_counter() - t:.3f}s")
+        print(
+            f"ContextExtractor: "
+            f"{time.perf_counter() - t:.3f}s"
+        )
 
         self.controller.update_context(context)
 
         t = time.perf_counter()
 
-        memory = self.memory.semantic_recall(user_input)
+        memory = self.memory.semantic_recall(
+            user_input
+        )
 
-        print(f"SemanticMemory: {time.perf_counter() - t:.3f}s")
+        print(
+            f"SemanticMemory: "
+            f"{time.perf_counter() - t:.3f}s"
+        )
 
         t = time.perf_counter()
 
         summary = self.memory.load_summary()
 
-        print(f"LoadSummary: {time.perf_counter() - t:.3f}s")
+        print(
+            f"LoadSummary: "
+            f"{time.perf_counter() - t:.3f}s"
+        )
 
-        learning = self.learning_manager.get_active_lesson()
-
-        learning = None
-
-        if include_learning:
-            learning = self.learning_manager.get_active_lesson()
-
-        # -----------------------------------
-        # ALWAYS build the prompt
-        # -----------------------------------
+        learning = (
+            self.learning_manager.get_active_lesson()
+        )
 
         t = time.perf_counter()
 
@@ -62,19 +65,22 @@ class ConversationEngine:
             memory,
             summary,
             self.context,
-            learning
+            learning,
+            is_learning_request
         )
 
-        print(f"PromptBuilder: {time.perf_counter() - t:.3f}s")
-
-        # -----------------------------------
-        # ALWAYS call the LLM
-        # -----------------------------------
+        print(
+            f"PromptBuilder: "
+            f"{time.perf_counter() - t:.3f}s"
+        )
 
         t = time.perf_counter()
 
         reply = self.llm.ask_once(prompt)
 
-        print(f"LLM: {time.perf_counter() - t:.3f}s")
+        print(
+            f"LLM: "
+            f"{time.perf_counter() - t:.3f}s"
+        )
 
         return reply

@@ -6,7 +6,8 @@ class PromptBuilder:
         memory,
         summary,
         context_manager,
-        learning=None
+        learning=None,
+        is_learning_request=False
     ):
 
         prompt = (
@@ -62,7 +63,7 @@ class PromptBuilder:
 
         prompt += "\n"
 
-        if learning:
+        if learning and is_learning_request:
 
            prompt += (
                 "Learning Session:\n"

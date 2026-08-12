@@ -9,8 +9,9 @@
             "lists",
             "tuples",
             "dictionaries",
-            "sets"
+            "sets",
+            "object oriented programming"
         ],
-        "current": "object oriented programming"
+        "current": "inheritance"
     }
 }

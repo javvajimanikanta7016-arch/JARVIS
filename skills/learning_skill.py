@@ -21,9 +21,15 @@ class LearningSkill:
 
         if self.learning_manager.is_waiting_for_answer():
 
-            result = self.learning_manager.evaluate_answer(
-                command["target"]
-            )
+    # If the user clearly started a new request,
+    # don't treat it as the quiz answer.
+            if self.looks_like_new_request(text):
+
+                self.learning_manager.cancel_quiz()
+
+                return False
+
+            result = self.learning_manager.evaluate_answer(text)
 
             if result is None:
                 return True
@@ -112,19 +118,11 @@ class LearningSkill:
         # Unexpected evaluator response
         # ---------------------------------
 
-            # ---------------------------------
-            # Unexpected evaluator response
-            # ---------------------------------
-
             return True
 
     # ---------------------------------
     # NORMAL LEARNING COMMANDS
     # ---------------------------------
-
-        # ---------------------------------
-        # NORMAL LEARNING COMMANDS
-        # ---------------------------------
 
         if command["action"] != "learning":
             return False
@@ -132,10 +130,6 @@ class LearningSkill:
     # ---------------------------------
     # Continue lesson
     # ---------------------------------
-
-        # ---------------------------------
-        # Continue lesson
-        # ---------------------------------
 
         if text in [
             "next",
@@ -244,3 +238,29 @@ class LearningSkill:
         self.speaker.speak(content)
 
         return True
+
+    def looks_like_new_request(self, text):
+
+        new_request_patterns = [
+            "what is ",
+            "who is ",
+            "where is ",
+            "when is ",
+            "why is ",
+            "how is ",
+            "how do ",
+            "how can ",
+            "tell me about ",
+            "open ",
+            "search ",
+            "play ",
+            "calculate ",
+            "what's ",
+            "who's ",
+            "where's ",
+        ]
+
+        return any(
+            text.startswith(pattern)
+            for pattern in new_request_patterns
+        )
