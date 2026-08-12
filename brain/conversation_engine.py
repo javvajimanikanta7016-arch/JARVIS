@@ -19,7 +19,7 @@ class ConversationEngine:
         )
         self.prompt_builder = PromptBuilder()
 
-    def process(self, user_input):
+    def process(self, user_input, include_learning=False):
 
         t = time.perf_counter()
 
@@ -45,6 +45,11 @@ class ConversationEngine:
         print(f"LoadSummary: {time.perf_counter() - t:.3f}s")
 
         learning = self.learning_manager.get_active_lesson()
+
+        learning = None
+
+        if include_learning:
+            learning = self.learning_manager.get_active_lesson()
 
         # -----------------------------------
         # ALWAYS build the prompt

@@ -23,12 +23,17 @@ class ConversationOrchestrator:
         self.summarizer = summarizer
         self.speaker = speaker
 
+    # ---------------------------------
+    # Resolve pending clarification
+    # ---------------------------------
 
     def resolve_pending(self, user_input):
+
         if not self.pending.has_pending():
             return user_input
 
-        answer = user_input.lower()
+        answer = user_input.lower().strip()
+
         options = [
             "python",
             "c++",
@@ -46,6 +51,10 @@ class ConversationOrchestrator:
             return f"{original} in {answer}"
 
         return user_input
+
+    # ---------------------------------
+    # Handle ambiguity
+    # ---------------------------------
 
     def handle_ambiguity(self, command, context):
 
@@ -71,11 +80,105 @@ class ConversationOrchestrator:
             "clarify": False
         }
 
-    def handle_coversation(self, user_input):
+    # ---------------------------------
+    # Handle learning quiz response
+    # ---------------------------------
 
-        return self.engine.process(user_input)
+    def handle_learning_response(self, user_input):
+
+        if not self.engine.learning_manager.is_waiting_for_answer():
+            return False
+
+        result = self.engine.learning_manager.evaluate_answer(
+            user_input
+        )
+
+        if result is None:
+            return False
+ 
+        self.speaker.speak(
+            result["message"]
+)
+
+        if result["status"] == "correct":
+
+            self.speaker.speak(
+                "Excellent! You've completed this lesson."
+            )
+
+    # Move to the next lesson
+            lesson = self.engine.learning_manager.complete_current_lesson(
+                "python"
+            )
+
+            if lesson:
+
+                self.speaker.speak(
+                    f"Next lesson: {lesson}"
+                )
+
+                content = self.engine.learning_manager.teach_current_lesson(
+                    "python"
+                )
+
+                if content:
+                    self.speaker.speak(content)
+
+            else:
+
+                self.speaker.speak(
+                    "You've completed all the lessons!"
+                )
+
+        return True
+
+    # ---------------------------------
+    # Normal conversation
+    # ---------------------------------
+
+    def handle_learning_response(self, user_input):
+
+        if not self.engine.learning_manager.is_waiting_for_answer():
+            return False
+
+        evaluation = self.engine.learning_manager.evaluate_answer(
+            user_input
+        )
+
+        if not evaluation:
+            return True
+
+        result = evaluation["result"]
+
+        self.speaker.speak(
+            evaluation["feedback"]
+        )
+
+        if evaluation["hint"]:
+            self.speaker.speak(
+                f"Hint: {evaluation['hint']}"
+            )
+
+        return True
+
+    # ---------------------------------
+    # Main process
+    # ---------------------------------
 
     def process(self, command, context):
+
+        # ---------------------------------
+        # 1. Active learning quiz
+        # ---------------------------------
+
+        if self.handle_learning_response(
+            command["target"]
+        ):
+            return True
+
+        # ---------------------------------
+        # 2. Ambiguity detection
+        # ---------------------------------
 
         result = self.handle_ambiguity(
             command,
@@ -90,6 +193,10 @@ class ConversationOrchestrator:
 
             return True
 
+        # ---------------------------------
+        # 3. Normal conversation
+        # ---------------------------------
+
         reply = self.engine.process(
             command["target"]
         )
@@ -98,6 +205,10 @@ class ConversationOrchestrator:
             "assistant",
             reply
         )
+
+        # ---------------------------------
+        # 4. Conversation summarization
+        # ---------------------------------
 
         if self.memory.messages_since_summary >= 10:
 
@@ -115,6 +226,12 @@ class ConversationOrchestrator:
 
             self.memory.messages_since_summary = 0
 
-        self.speaker.speak(reply)
+        # ---------------------------------
+        # 5. Speak response
+        # ---------------------------------
 
-        return True 
+        self.speaker.speak(
+            reply
+        )
+
+        return True

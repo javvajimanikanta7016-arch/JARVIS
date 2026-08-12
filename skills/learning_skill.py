@@ -15,103 +15,112 @@ class LearningSkill:
 
         text = command["target"].lower().strip()
 
-        # ---------------------------------
-        # QUIZ ANSWER
-        # ---------------------------------
-        #
-        # IMPORTANT:
-        # This must come BEFORE:
-        #
-        # if command["action"] != "learning"
-        #
-        # because the user's answer may be
-        # classified as "conversation".
-        # ---------------------------------
+    # ---------------------------------
+    # QUIZ ANSWER
+    # ---------------------------------
 
         if self.learning_manager.is_waiting_for_answer():
 
             result = self.learning_manager.evaluate_answer(
-                text
+                command["target"]
             )
 
             if result is None:
                 return True
 
-            # ---------------------------------
-            # Correct answer
-            # ---------------------------------
+        # ---------------------------------
+        # Speak evaluator feedback
+        # ---------------------------------
 
-            if result.strip().upper().startswith("CORRECT"):
+            self.speaker.speak(
+                result["message"]
+            )
+
+        # ---------------------------------
+        # Correct answer
+        # ---------------------------------
+
+            if result["status"] == "correct":
+
+                self.speaker.speak(
+                    "Excellent! You've completed this lesson."
+                )
 
                 session = self.session.get()
 
                 if session is None:
-
-                    self.speaker.speak(
-                        "There isn't an active lesson."
-                    )
-
                     return True
 
                 subject = session.subject
 
-                lesson = (
+                next_lesson = (
                     self.learning_manager
                     .complete_current_lesson(subject)
                 )
 
-                if lesson:
+                if next_lesson:
+
+                    self.speaker.speak(
+                        f"Next lesson: {next_lesson}"
+                    )
 
                     content = (
                         self.learning_manager
                         .teach_current_lesson(subject)
                     )
 
-                    self.speaker.speak(
-                        "Correct! Excellent work."
-                    )
-
-                    self.speaker.speak(
-                        f"Your next lesson is {lesson}."
-                    )
-
-                    self.speaker.speak(
-                        content
-                    )
+                    if content:
+                        self.speaker.speak(
+                            content
+                        )
 
                 else:
 
                     self.speaker.speak(
-                        f"Congratulations! You completed "
-                        f"the entire {subject.title()} roadmap."
+                        "You've completed all the lessons!"
                     )
-
-                    self.session.clear()
 
                 return True
 
-            # ---------------------------------
-            # Wrong answer
-            # ---------------------------------
+        # ---------------------------------
+        # Partial answer
+        # ---------------------------------
 
-            if result.strip().upper().startswith("WRONG"):
+            if result["status"] == "partial":
 
+                # Keep quiz active.
                 self.speaker.speak(
-                    "That's not quite right. "
-                    "Let's review this concept and try again."
+                    "You can try answering again."
                 )
 
                 return True
+
+        # ---------------------------------
+        # Wrong answer
+        # ---------------------------------
+
+            if result["status"] == "wrong":
+
+                # Keep quiz active.
+                self.speaker.speak(
+                    "Let's try that again."
+                )
+
+                return True
+
+        # ---------------------------------
+        # Unexpected evaluator response
+        # ---------------------------------
 
             # ---------------------------------
             # Unexpected evaluator response
             # ---------------------------------
 
-            self.speaker.speak(
-                result
-            )
-
             return True
+
+    # ---------------------------------
+    # NORMAL LEARNING COMMANDS
+    # ---------------------------------
 
         # ---------------------------------
         # NORMAL LEARNING COMMANDS
@@ -119,6 +128,10 @@ class LearningSkill:
 
         if command["action"] != "learning":
             return False
+
+    # ---------------------------------
+    # Continue lesson
+    # ---------------------------------
 
         # ---------------------------------
         # Continue lesson
@@ -151,6 +164,10 @@ class LearningSkill:
 
             return True
 
+    # ---------------------------------
+    # FINISH CURRENT LESSON
+    # ---------------------------------
+
         # ---------------------------------
         # FINISH CURRENT LESSON
         # ---------------------------------
@@ -171,12 +188,7 @@ class LearningSkill:
 
                 return True
 
-            subject = session.subject
             lesson = session.lesson
-
-            # ---------------------------------
-            # Generate quiz
-            # ---------------------------------
 
             question = (
                 self.learning_manager
@@ -207,37 +219,28 @@ class LearningSkill:
         # ---------------------------------
 
         if "python" in text:
-
             subject = "python"
-
         else:
-
             self.speaker.speak(
                 "I don't know which subject you want to learn yet."
             )
-
             return True
 
-        lesson = (
-            self.learning_manager
-            .start_learning(subject)
-        )
+        # Try to resume first
+        lesson = self.learning_manager.resume_learning(subject)
+
+        # If nothing is active, start a new learning path
+        if lesson is None:
+            lesson = self.learning_manager.start_learning(subject)
 
         if lesson is None:
-
             self.speaker.speak(
                 f"I don't have a roadmap for {subject}."
             )
-
             return True
 
-        content = (
-            self.learning_manager
-            .teach_current_lesson(subject)
-        )
+        content = self.learning_manager.teach_current_lesson(subject)
 
-        self.speaker.speak(
-            content
-        )
+        self.speaker.speak(content)
 
         return True

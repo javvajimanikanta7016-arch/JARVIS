@@ -6,8 +6,11 @@
             "operators",
             "if statements",
             "loops",
-            "lists"
+            "lists",
+            "tuples",
+            "dictionaries",
+            "sets"
         ],
-        "current": "tuples"
+        "current": "object oriented programming"
     }
 }

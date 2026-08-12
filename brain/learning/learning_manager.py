@@ -73,6 +73,30 @@ class LearningManager:
 
         return lesson
 
+    def resume_learning(self, subject):
+        session = self.session.get()
+
+        if session is None:
+            return None
+
+        if not session.is_active():
+            return None
+
+        if session.subject != subject:
+            return None
+
+        lesson = session.current()
+
+        if lesson is None:
+            return None
+
+        # Reset quiz state when resuming
+        self.quiz_question = None
+        self.quiz_lesson = None
+        self.waiting_for_answer = False
+
+        return lesson
+
     # ---------------------------------
     # Teach current lesson
     # ---------------------------------
@@ -148,12 +172,44 @@ class LearningManager:
             self.quiz_question,
             answer
         )
- 
+
         result = self.llm.ask_once(prompt)
 
-        self.clear_quiz()
+        print("\n[Quiz Evaluation]")
+        print(result)
 
-        return result
+    # -----------------------------
+    # Determine result type
+    # -----------------------------
+
+        if result.startswith("RESULT: CORRECT"):
+
+            self.clear_quiz()
+
+            return {
+                "status": "correct",
+                "message": result
+            }
+
+        if result.startswith("RESULT: PARTIAL"):
+
+            return {
+                "status": "partial",
+                "message": result
+            }
+
+        if result.startswith("RESULT: WRONG"):
+
+            return {
+                "status": "wrong",
+                "message": result
+            }
+
+    # Fallback
+        return {
+            "status": "unknown",
+            "message": result
+        }
 
     # ---------------------------------
     # Clear quiz
@@ -185,3 +241,5 @@ class LearningManager:
         self.clear_quiz()
 
         return lesson
+
+    

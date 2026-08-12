@@ -61,11 +61,15 @@ class Jarvis:
             self.answer_evaluator,
             self.brain
         )
-        self.goal_planner = GoalPlanner()
+        self.goal_planner = GoalPlanner(
+            self.learning_manager
+        )
         self.user_model = UserModelManager()
         self.behavior_tracker = BehaviorTracker()
         self.preference_learner = PreferenceLearner()
-        self.capability_selector = CapabilitySelector()
+        self.capability_selector = CapabilitySelector(
+            self.learning_manager
+        )
         self.reasoning_engine = ReasoningEngine()
         self.workflow_selector = WorkflowSelector()
         self.thought_engine = ThoughtEngine()
@@ -112,6 +116,8 @@ class Jarvis:
 
 
     def run(self):
+
+        self.listener.calibrate()
 
         self.speaker.speak(
             "Jarvis online. How can I help you?"
