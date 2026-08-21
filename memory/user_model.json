@@ -1,0 +1,36 @@
+{
+    "identity": {
+        "name": null,
+        "education": null,
+        "occupation": null,
+        "languages": []
+    },
+    "goals": {
+        "long_term": [],
+        "short_term": []
+    },
+    "interests": {
+        "interests": []
+    },
+    "learning": {
+        "learning_style": null,
+        "skill_level": null,
+        "favorite_examples": false,
+        "favorite_projects": false,
+        "pace": null
+    },
+    "communication": {
+        "tone": null,
+        "response_length": null,
+        "feedback_style": "use_examples"
+    },
+    "behavior": {
+        "habits": [],
+        "patterns": [],
+        "curiosity_level": null
+    },
+    "growth": {
+        "milestones": [],
+        "achievements": []
+    }
+}

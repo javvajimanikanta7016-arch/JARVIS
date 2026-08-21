@@ -4,43 +4,38 @@ class PreferenceLearner:
 
         preferences = {}
 
-        # -----------------
-        # Learning
-        # -----------------
-
-        learning = {}
-
-        if behaviors["asks_for_examples"] >= 3:
-            learning["favorite_examples"] = True
-
-        if behaviors["asks_step_by_step"] >= 3:
-            learning["learning_style"] = "step_by_step"
-
-        if learning:
-            preferences["learning"] = learning
-
-        # -----------------
-        # Communication
-        # -----------------
-
         communication = {}
 
-        if behaviors["prefers_short_answers"] >= 3:
+        # -------------------------
+        # Examples
+        # -------------------------
+
+        if behaviors["asks_for_examples"] >= 2:
+
+            communication["feedback_style"] = "use_examples"
+
+        # -------------------------
+        # Step-by-step
+        # -------------------------
+
+        if behaviors["asks_step_by_step"] >= 2:
+
+            communication["tone"] = "step_by_step"
+
+        # -------------------------
+        # Short answers
+        # -------------------------
+
+        if behaviors["prefers_short_answers"] >= 2:
+
             communication["response_length"] = "short"
 
+        # -------------------------
+        # Return preferences
+        # -------------------------
+
         if communication:
+
             preferences["communication"] = communication
-
-        # -----------------
-        # Behavior
-        # -----------------
-
-        behavior = {}
-
-        if behaviors["asks_followup_questions"] >= 3:
-            behavior["curiosity_level"] = "high"
-
-        if behavior:
-            preferences["behavior"] = behavior
 
         return preferences

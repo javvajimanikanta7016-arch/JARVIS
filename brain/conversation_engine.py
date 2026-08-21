@@ -6,13 +6,13 @@ from brain.prompt_builder import PromptBuilder
 
 class ConversationEngine:
 
-    def __init__(self, llm, context_manager,memory,learning_manager):
+    def __init__(self, llm, context_manager,memory,learning_manager,user_model):
 
         self.llm = llm
         self.context = context_manager
         self.memory = memory
         self.learning_manager = learning_manager
-
+        self.user_model = user_model
         self.extractor = ContextExtractor()
         self.controller = ConversationController(
             context_manager
@@ -60,13 +60,15 @@ class ConversationEngine:
 
         t = time.perf_counter()
 
-        prompt = self.prompt_builder.build(
+        user_profile = self.user_model.get_all()
+
+        prompt = self.prompt_builder.build( 
             user_input,
             memory,
             summary,
             self.context,
             learning,
-            is_learning_request
+            user_profile
         )
 
         print(

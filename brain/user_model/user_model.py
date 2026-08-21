@@ -24,3 +24,88 @@ class UserModel:
         self.behavior = BehaviorProfile()
 
         self.growth = GrowthProfile()
+
+    # -------------------------
+    # Convert model → dictionary
+    # -------------------------
+
+    def get(self):
+
+        return {
+
+            "identity":
+                self.identity.get(),
+
+            "goals":
+                self.goals.get(),
+
+            "interests":
+                self.interests.get(),
+
+            "learning":
+                self.learning.get(),
+
+            "communication":
+                self.communication.get(),
+
+            "behavior":
+                self.behavior.get(),
+
+            "growth":
+                self.growth.get()
+        }
+
+    # -------------------------
+    # Restore dictionary → model
+    # -------------------------
+
+    def load(
+        self,
+        data
+    ):
+
+        profiles = {
+
+            "identity":
+                self.identity,
+
+            "goals":
+                self.goals,
+
+            "interests":
+                self.interests,
+
+            "learning":
+                self.learning,
+
+            "communication":
+                self.communication,
+
+            "behavior":
+                self.behavior,
+
+            "growth":
+                self.growth
+        }
+
+        for profile_name, values in data.items():
+
+            profile = profiles.get(
+                profile_name
+            )
+
+            if not profile:
+                continue
+
+            if not isinstance(
+                values,
+                dict
+            ):
+                continue
+
+            for key, value in values.items():
+
+                profile.update(
+                    key,
+                    value
+                )

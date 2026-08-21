@@ -19,6 +19,7 @@ from brain.thought_engine import ThoughtEngine
 from brain.user_model.user_model_manager import UserModelManager
 from brain.user_model.behavior_tracker import BehaviorTracker
 from brain.user_model.preference_learner import PreferenceLearner
+from brain.user_model.profile_updater import ProfileUpdater
 from brain.ambiguity_detector import AmbiguityDetector
 from brain.pending_request_manager import PendingRequestManager
 from brain.conversation_state_manager import ConversationStateManager
@@ -32,6 +33,7 @@ from brain.learning.quiz_generator import QuizGenerator
 from brain.learning.answer_evaluator import AnswerEvaluator
 from brain.learning.quiz_generator import QuizGenerator
 from brain.learning.answer_evaluator import AnswerEvaluator
+from brain.user_model.profile_updater import ProfileUpdater
 
 class Jarvis:
 
@@ -67,6 +69,12 @@ class Jarvis:
         self.user_model = UserModelManager()
         self.behavior_tracker = BehaviorTracker()
         self.preference_learner = PreferenceLearner()
+        self.profile_updater = ProfileUpdater(
+            self.behavior_tracker,
+            self.user_model,
+            self.preference_learner
+        )
+        self.preference_learner = PreferenceLearner()
         self.capability_selector = CapabilitySelector(
             self.learning_manager
         )
@@ -83,7 +91,8 @@ class Jarvis:
             self.brain,
             self.context,
             self.memory,
-            self.learning_manager
+            self.learning_manager,
+            self.user_model
         )
 
         self.orchestrator = ConversationOrchestrator(
@@ -136,13 +145,7 @@ class Jarvis:
 
             self.behavior_tracker.observe(user_input)
 
-            preferences = self.preference_learner.learn(
-                self.behavior_tracker.behaviors
-            )
-
-            self.user_model.update_preferences(
-                preferences
-            )
+            self.profile_updater.update()
 
             event = self.user_model.observe_goal(
                 user_input
@@ -166,7 +169,7 @@ class Jarvis:
 
             print("\n[User Model]")
             print(
-                self.user_model.get_profile("goals")
+                self.user_model.get_profile("communication")
             )
 
             if user_input.lower() in [

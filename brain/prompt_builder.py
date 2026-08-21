@@ -7,15 +7,15 @@ class PromptBuilder:
         summary,
         context_manager,
         learning=None,
-        is_learning_request=False
+        user_model=None
     ):
 
         prompt = (
             "You are Jarvis, a personal AI assistant.\n"
             "Answer in complete, natural English sentences.\n"
-            "Do not answer with only word unless the user explicitly asks for it.\n"
-            "If relevant user memory is available, use it naturally.\n"
-            "Never mention memory or stored data.\n\n"
+            "Do not answer with only one word unless the user explicitly asks for it.\n"
+            "If relevant user preferences are available, adapt your response naturally.\n"
+            "Never mention memory, profiles, tracking, or stored user data.\n\n"
         )
 
         # -------------------------
@@ -24,10 +24,10 @@ class PromptBuilder:
 
         if summary:
 
-           prompt += (
-              "Conversation Summary:\n"
-               f"{summary}\n\n"
-           )
+            prompt += (
+                "Conversation Summary:\n"
+                f"{summary}\n\n"
+            )
 
         # -------------------------
         # User Memory
@@ -63,23 +63,73 @@ class PromptBuilder:
 
         prompt += "\n"
 
-        if learning and is_learning_request:
+        # -------------------------
+        # User Preferences
+        # -------------------------
 
-           prompt += (
+        if user_model:
+
+            communication = user_model.get(
+                "communication",
+                {}
+            )
+
+            if communication:
+
+                tone = communication.get("tone")
+                response_length = communication.get(
+                    "response_length"
+                )
+                feedback_style = communication.get(
+                    "feedback_style"
+                )
+
+                prompt += "User Communication Preferences:\n"
+
+                if tone:
+
+                    prompt += (
+                        f"- Preferred tone: {tone}\n"
+                    )
+
+                if response_length:
+
+                    prompt += (
+                        f"- Preferred response length: "
+                        f"{response_length}\n"
+                    )
+
+                if feedback_style:
+
+                    prompt += (
+                        f"- Preferred feedback style: "
+                        f"{feedback_style}\n"
+                    )
+
+                prompt += "\n"
+
+        # -------------------------
+        # Learning Session
+        # -------------------------
+
+        if learning:
+
+            prompt += (
                 "Learning Session:\n"
                 f"Subject: {learning['subject'].title()}\n"
                 f"Current Lesson: {learning['lesson'].title()}\n\n"
+                "You are acting as a professional teacher.\n"
+                "Teach ONLY the current lesson.\n"
+                "Do not move to future lessons unless the user asks.\n\n"
+            )
 
-               "You are acting as a professional teacher.\n"
-               "Teach ONLY the current lesson.\n"
-               "Do not move to future lessons unless the user asks.\n\n"
-           )
-
-        prompt += "\n"
+        # -------------------------
+        # User Request
+        # -------------------------
 
         prompt += (
-           f"User: {user_input}\n"
-           "Jarvis:"
+            f"User: {user_input}\n"
+            "Jarvis:"
         )
 
         return prompt

@@ -22,13 +22,23 @@ class BehaviorTracker:
         if "short" in text:
             self.behaviors["prefers_short_answers"] += 1
 
-        if any(word in text for word in [
-            "why",
-            "how",
-            "what",
-            "when",
-            "where"
-        ]):
-            self.behaviors["asks_followup_questions"] += 1 
+        if any(
+            word in text
+            for word in [
+                "why",
+                "how",
+                "what",
+                "when",
+                "where"
+            ]
+        ):
+            self.behaviors["asks_followup_questions"] += 1
 
+        print("\nBEHAVIORS:")
         print(self.behaviors)
+
+        return self.behaviors
+
+    def get(self):
+
+        return self.behaviors.copy()
