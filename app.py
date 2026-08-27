@@ -1,30 +1,134 @@
 from flask import Flask, request, jsonify
+from flask_cors import CORS
 
 from brain.llm import LLMClient
+
 from brain.context_manager import ContextManager
-from memory.memory_manager import MemoryManager
+from brain.conversation_engine import ConversationEngine
+
+from brain.learning_planner import LearningPlanner
+from brain.session_manager import SessionManager
+
+from brain.knowledge.knowledge_graph import KnowledgeGraph
+
 from brain.learning.learning_manager import LearningManager
+from brain.learning.lesson_generator import LessonGenerator
+from brain.learning.quiz_generator import QuizGenerator
+from brain.learning.answer_evaluator import AnswerEvaluator
+
+from brain.user_model.user_model_manager import UserModelManager
+
+from memory.memory_manager import MemoryManager
 
 
 app = Flask(__name__)
+CORS(
+    app,
+    resources={
+        r"/chat": {
+            "origins": "http://localhost:8080"
+        }
+    }
+)
 
 
-# --------------------------------------------------
-# Initialize Jarvis backend components
-# --------------------------------------------------
+# ==================================================
+# JARVIS CORE
+# ==================================================
 
-brain = LLMClient("qwen3:4b")
+print("Initializing JARVIS backend...")
+
+
+# -------------------------
+# LLM
+# -------------------------
+
+brain = LLMClient(
+    "qwen3:4b"
+)
+
+
+# -------------------------
+# Context
+# -------------------------
 
 context = ContextManager()
+
+
+# -------------------------
+# Memory
+# -------------------------
 
 memory = MemoryManager()
 
 
-# --------------------------------------------------
-# Health check
-# --------------------------------------------------
+# -------------------------
+# Session
+# -------------------------
 
-@app.route("/", methods=["GET"])
+session = SessionManager()
+
+
+# -------------------------
+# Learning
+# -------------------------
+
+learning_planner = LearningPlanner()
+
+knowledge_graph = KnowledgeGraph()
+
+lesson_generator = LessonGenerator(
+    brain
+)
+
+quiz_generator = QuizGenerator()
+
+answer_evaluator = AnswerEvaluator()
+
+
+learning_manager = LearningManager(
+    learning_planner,
+    knowledge_graph,
+    session,
+    lesson_generator,
+    quiz_generator,
+    answer_evaluator,
+    brain
+)
+
+
+# -------------------------
+# User Model
+# -------------------------
+
+user_model = UserModelManager()
+
+
+# -------------------------
+# Conversation Engine
+# -------------------------
+
+conversation_engine = ConversationEngine(
+    llm=brain,
+    context_manager=context,
+    memory=memory,
+    learning_manager=learning_manager,
+    user_model=user_model
+)
+
+
+print("JARVIS backend initialized.")
+print()
+
+
+# ==================================================
+# HEALTH CHECK
+# ==================================================
+
+@app.route(
+    "/",
+    methods=["GET"]
+)
 def home():
 
     return jsonify({
@@ -34,14 +138,19 @@ def home():
     })
 
 
-# --------------------------------------------------
-# Chat
-# --------------------------------------------------
+# ==================================================
+# CHAT
+# ==================================================
 
-@app.route("/chat", methods=["POST"])
+@app.route(
+    "/chat",
+    methods=["POST"]
+)
 def chat():
 
-    data = request.get_json()
+    data = request.get_json(
+        silent=True
+    )
 
     if not data:
 
@@ -49,7 +158,24 @@ def chat():
             "error": "Request body is missing."
         }), 400
 
-    user_input = data.get("message")
+
+    user_input = data.get(
+        "message"
+    )
+
+
+    if not isinstance(
+        user_input,
+        str
+    ):
+
+        return jsonify({
+            "error": "Message must be a string."
+        }), 400
+
+
+    user_input = user_input.strip()
+
 
     if not user_input:
 
@@ -57,49 +183,59 @@ def chat():
             "error": "Message is required."
         }), 400
 
+
     try:
 
-        # Add user message to memory
-        memory.add_message(
-            "user",
+        print()
+        print("========================================")
+        print("JARVIS WEB REQUEST")
+        print("========================================")
+
+        print(
+            f"User: {user_input}"
+        )
+
+
+        # ------------------------------------------
+        # Process through the real conversation engine
+        # ------------------------------------------
+
+        reply = conversation_engine.process(
             user_input
         )
 
-        # Temporary prompt
-        prompt = (
-            "You are Jarvis, a personal AI assistant.\n"
-            "Answer naturally and clearly.\n\n"
-            f"User: {user_input}\n"
-            "Jarvis:"
+
+        print(
+            f"Jarvis: {reply}"
         )
 
-        reply = brain.ask_once(prompt)
-
-        # Store Jarvis response
-        memory.add_message(
-            "assistant",
-            reply
-        )
 
         return jsonify({
             "reply": reply,
             "state": "speaking"
         })
 
+
     except Exception as error:
 
+        print()
+        print("========================================")
+        print("JARVIS API ERROR")
+        print("========================================")
+
         print(
-            f"[API ERROR] {error}"
+            repr(error)
         )
+
 
         return jsonify({
             "error": "Jarvis encountered an internal error."
         }), 500
 
 
-# --------------------------------------------------
-# Start server
-# --------------------------------------------------
+# ==================================================
+# START SERVER
+# ==================================================
 
 if __name__ == "__main__":
 
