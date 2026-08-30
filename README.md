@@ -86,7 +86,7 @@ Current interface features include:
 
 JARVIS is split into two main applications:
 
-```text
+---
                  JARVIS SYSTEM
                        │
           ┌────────────┴────────────┐
@@ -115,57 +115,66 @@ JARVIS is split into two main applications:
                        │
                   Ollama / Qwen
 
-##🛠️ Tech Stack
+## 🛠️ Tech Stack
 
 Backend:
-    Python
-    Flask
-    Ollama
-    Qwen3 4B
-    pyttsx3
-    SpeechRecognition
-    JSON-based local storage
-Frontend:
-    React 19
-    TypeScript
-    Vite
-    TanStack Start
-    TanStack Router
-    TanStack Query
-    Tailwind CSS
-    Motion
-    Lucide React
-    Radix UI components
-    Recharts
-Development Tools:
-    Git
-    GitHub
-    Visual Studio Code
-    PowerShell
 
-##📌 Status
+-    Python
+-    Flask
+-    Ollama
+-    Qwen3 4B
+-    pyttsx3
+-   SpeechRecognition
+-    JSON-based local storage
+     
+Frontend:
+
+-   React 19
+-    TypeScript
+-    Vite
+-    TanStack Start
+-    TanStack Router
+-    TanStack Query
+-    Tailwind CSS
+-    Motion
+-    Lucide React
+-    Radix UI components
+-    Recharts
+    
+Development Tools:
+
+-    Git
+-    GitHub
+-    Visual Studio Code
+-    PowerShell
+
+---
+
+📌 Status
 
 🚧 JARVIS Version 2 — Active Development
 
 Current milestone:
-Python AI Backend       ✅
-Conversation Engine     ✅
-Memory System           ✅
-Learning System         ✅
-User Model              ✅
-Flask API               ✅
-React Frontend          ✅
-Lovable UI              ✅
-Vibranium Atom          ✅
-Chat Integration        ✅
-Persistent Chat         ✅
-Voice Input             ✅
-Voice Output            ✅
-Stop Speaking           ✅
+- Python AI Backend       ✅
+- Conversation Engine     ✅
+- Memory System           ✅
+- Learning System         ✅
+- User Model              ✅
+- Flask API               ✅
+- React Frontend          ✅
+- Lovable UI              ✅
+- Vibranium Atom          ✅
+- Chat Integration        ✅
+- Persistent Chat         ✅
+- Voice Input             ✅
+- Voice Output            ✅
+- Stop Speaking           ✅
 
-Performance             🔧
-API Expansion           🔧
-User Authentication     🔜
-Multi-user Support      🔜
-Mobile Application      🔜
-Desktop Packaging       🔜
+- Performance             🔧
+- API Expansion           🔧
+- User Authentication     🔜
+- Multi-user Support      🔜
+- Mobile Application      🔜
+- Desktop Packaging       🔜
+
+---
