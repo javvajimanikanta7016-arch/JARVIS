@@ -25,7 +25,7 @@ app = Flask(__name__)
 CORS(
     app,
     resources={
-        r"/chat": {
+        r"/*": {
             "origins": "http://localhost:8080"
         }
     }
@@ -232,6 +232,33 @@ def chat():
             "error": "Jarvis encountered an internal error."
         }), 500
 
+# ==================================================
+# CHAT HISTORY
+# ==================================================
+
+@app.route(
+    "/chat/history",
+    methods=["GET"]
+)
+def chat_history():
+
+    try:
+
+        conversation = memory.load_conversation()
+
+        return jsonify({
+            "messages": conversation
+        })
+
+    except Exception as error:
+
+        print(
+            f"[API ERROR] Failed to load chat history: {error}"
+        )
+
+        return jsonify({
+            "error": "Unable to load conversation history."
+        }), 500
 
 # ==================================================
 # START SERVER
