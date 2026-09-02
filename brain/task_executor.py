@@ -25,13 +25,13 @@ class TaskExecutor:
 
             self.logger.log(f"Executing Task {task.id}: {task.action} {task.target}")
 
-            success = self.router.handle(
+            result = self.router.handle(
                 task.to_command()
             )
 
-            if success:
-
+            if result:
                 task.status = "completed"
+                task.result = result
 
                 self.logger.log(
                     f"Task {task.id} completed."

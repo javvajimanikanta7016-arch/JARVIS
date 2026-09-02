@@ -14,7 +14,18 @@ class CommandParser:
 
     def parse(self, text):
 
-        words = text.lower().split()
+        EDGE_PUNCTUATION = ".,!?;:"
+
+        words = [
+            word.strip(EDGE_PUNCTUATION).lower()
+            for word in text.split()
+        ]
+
+        words = [
+            word
+            for word in words
+            if word
+        ]
 
         learning_keywords = [
 
@@ -50,7 +61,7 @@ class CommandParser:
                 "target": text
             }
 
-        target = " ".join(words[index + 1:])
+        target = " ".join(words[index + 1:]).strip()
 
         return {
             "action": action,

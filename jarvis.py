@@ -1,4 +1,3 @@
-
 from brain.llm import LLMClient
 from audio.listener import Listener
 from audio.speaker import Speaker
@@ -19,7 +18,6 @@ from brain.thought_engine import ThoughtEngine
 from brain.user_model.user_model_manager import UserModelManager
 from brain.user_model.behavior_tracker import BehaviorTracker
 from brain.user_model.preference_learner import PreferenceLearner
-from brain.user_model.profile_updater import ProfileUpdater
 from brain.ambiguity_detector import AmbiguityDetector
 from brain.pending_request_manager import PendingRequestManager
 from brain.conversation_state_manager import ConversationStateManager
@@ -31,15 +29,14 @@ from brain.learning.learning_manager import LearningManager
 from brain.learning.lesson_generator import LessonGenerator
 from brain.learning.quiz_generator import QuizGenerator
 from brain.learning.answer_evaluator import AnswerEvaluator
-from brain.learning.quiz_generator import QuizGenerator
-from brain.learning.answer_evaluator import AnswerEvaluator
 from brain.user_model.profile_updater import ProfileUpdater
+from brain.jarvis_core import JarvisCore
 
 class Jarvis:
 
-    def __init__(self):
+    def __init__(self, speaker = None):
         self.listener = Listener()
-        self.speaker = Speaker()
+        self.speaker = speaker or Speaker()
         self.brain = LLMClient("qwen3:4b")
         self.summarizer = ConversationSummarizer(
            self.brain
@@ -74,7 +71,6 @@ class Jarvis:
             self.user_model,
             self.preference_learner
         )
-        self.preference_learner = PreferenceLearner()
         self.capability_selector = CapabilitySelector(
             self.learning_manager
         )
@@ -121,8 +117,15 @@ class Jarvis:
         )
         
         self.executor = TaskExecutor(self.router)
-        
 
+        self.core = JarvisCore(
+            parser=self.parser,
+            capability_selector=self.capability_selector,
+            workflow_selector=self.workflow_selector,
+            reasoning_engine=self.reasoning_engine,
+            goal_planner=self.goal_planner,
+            task_executor=self.executor,
+        )
 
     def run(self):
 

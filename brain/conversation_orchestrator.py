@@ -188,10 +188,10 @@ class ConversationOrchestrator:
         if result["clarify"]:
 
             self.speaker.speak(
-                result["message"]
+            result["message"]
             )
 
-            return True
+            return result["message"]
 
         # ---------------------------------
         # 3. Normal conversation
@@ -234,4 +234,4 @@ class ConversationOrchestrator:
             reply
         )
 
-        return True
+        return reply

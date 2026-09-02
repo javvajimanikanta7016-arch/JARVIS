@@ -1,3 +1,5 @@
+from utils.silent_speaker import SilentSpeaker
+from jarvis import Jarvis
 from flask import Flask, request, jsonify
 from flask_cors import CORS
 
@@ -24,11 +26,12 @@ from memory.memory_manager import MemoryManager
 app = Flask(__name__)
 CORS(
     app,
-    resources={
-        r"/*": {
-            "origins": "http://localhost:8080"
-        }
-    }
+    origins=[
+        "http://localhost:8080",
+        "http://127.0.0.1:8080",
+        "http://192.168.1.2:8080",
+        "http://10.91.108.189:8080",
+    ],
 )
 
 
@@ -38,87 +41,12 @@ CORS(
 
 print("Initializing JARVIS backend...")
 
-
-# -------------------------
-# LLM
-# -------------------------
-
-brain = LLMClient(
-    "qwen3:4b"
+jarvis = Jarvis(
+    speaker=SilentSpeaker()
 )
-
-
-# -------------------------
-# Context
-# -------------------------
-
-context = ContextManager()
-
-
-# -------------------------
-# Memory
-# -------------------------
-
 memory = MemoryManager()
 
-
-# -------------------------
-# Session
-# -------------------------
-
-session = SessionManager()
-
-
-# -------------------------
-# Learning
-# -------------------------
-
-learning_planner = LearningPlanner()
-
-knowledge_graph = KnowledgeGraph()
-
-lesson_generator = LessonGenerator(
-    brain
-)
-
-quiz_generator = QuizGenerator()
-
-answer_evaluator = AnswerEvaluator()
-
-
-learning_manager = LearningManager(
-    learning_planner,
-    knowledge_graph,
-    session,
-    lesson_generator,
-    quiz_generator,
-    answer_evaluator,
-    brain
-)
-
-
-# -------------------------
-# User Model
-# -------------------------
-
-user_model = UserModelManager()
-
-
-# -------------------------
-# Conversation Engine
-# -------------------------
-
-conversation_engine = ConversationEngine(
-    llm=brain,
-    context_manager=context,
-    memory=memory,
-    learning_manager=learning_manager,
-    user_model=user_model
-)
-
-
 print("JARVIS backend initialized.")
-print()
 
 
 # ==================================================
@@ -153,36 +81,28 @@ def chat():
     )
 
     if not data:
-
         return jsonify({
             "error": "Request body is missing."
         }), 400
-
 
     user_input = data.get(
         "message"
     )
 
-
     if not isinstance(
         user_input,
         str
     ):
-
         return jsonify({
             "error": "Message must be a string."
         }), 400
 
-
     user_input = user_input.strip()
 
-
     if not user_input:
-
         return jsonify({
             "error": "Message is required."
         }), 400
-
 
     try:
 
@@ -190,31 +110,29 @@ def chat():
         print("========================================")
         print("JARVIS WEB REQUEST")
         print("========================================")
+        print(f"User: {user_input}")
 
-        print(
-            f"User: {user_input}"
-        )
-
-
-        # ------------------------------------------
-        # Process through the real conversation engine
-        # ------------------------------------------
-
-        reply = conversation_engine.process(
+        result = jarvis.core.process(
             user_input
         )
 
-
         print(
-            f"Jarvis: {reply}"
+            f"JARVIS RESULT: {result}"
         )
 
+        reply = result.get("reply")
+
+        if not reply:
+
+            reply = (
+                f"{result['action'].capitalize()} "
+                f"{result['target']}"
+            )
 
         return jsonify({
             "reply": reply,
             "state": "speaking"
         })
-
 
     except Exception as error:
 
@@ -223,10 +141,7 @@ def chat():
         print("JARVIS API ERROR")
         print("========================================")
 
-        print(
-            repr(error)
-        )
-
+        print(repr(error))
 
         return jsonify({
             "error": "Jarvis encountered an internal error."
@@ -267,7 +182,7 @@ def chat_history():
 if __name__ == "__main__":
 
     app.run(
-        host="127.0.0.1",
+        host="0.0.0.0",
         port=5000,
         debug=True
     )

@@ -107,9 +107,10 @@ class Router:
 
         for skill in self.skills:
 
-            if skill.execute(command):
+            result = skill.execute(command)
 
-                return True
+            if result:
+                return result
 
         # ---------------------------------
         # No skill handled the command

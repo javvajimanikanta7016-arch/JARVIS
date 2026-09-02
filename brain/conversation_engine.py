@@ -80,6 +80,12 @@ class ConversationEngine:
 
         reply = self.llm.ask_once(prompt)
 
+        print("\n" + "=" * 60)
+        print("FINAL PROMPT SENT TO LLM")
+        print("=" * 60)
+        print(prompt)
+        print("=" * 60 + "\n")
+
         print(
             f"LLM: "
             f"{time.perf_counter() - t:.3f}s"

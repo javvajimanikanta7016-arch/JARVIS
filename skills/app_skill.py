@@ -14,16 +14,19 @@ class AppSkill:
         if command.get("action") != "open":
             return False
 
-        target = command.get("target")
+        target = command.get("target", "").strip()
 
         if self.apps.open_app(target):
-            self.speaker.speak(f"Opening {target}")
-            return True
+            reply = f"Opening {target}"
+            self.speaker.speak(reply)
+            return reply
 
         if self.web.open_website(target):
-            self.speaker.speak(f"Opening {target}")
-            return True
+            reply = f"Opening {target}"
+            self.speaker.speak(reply)
+            return reply
 
-        self.speaker.speak(f"I couldn't find {target}")
+        reply = f"I couldn't find {target}"
+        self.speaker.speak(reply)
 
-        return True
+        return reply
