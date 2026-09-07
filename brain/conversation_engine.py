@@ -2,6 +2,8 @@ import time
 from brain.context_extractor import ContextExtractor
 from brain.conversation_controller import ConversationController
 from brain.prompt_builder import PromptBuilder
+from brain.self_knowledge_engine import SelfKnowledgeEngine
+from brain.self_knowledge_evidence import SelfKnowledgeEvidence
 
 
 class ConversationEngine:
@@ -18,8 +20,58 @@ class ConversationEngine:
             context_manager
         )
         self.prompt_builder = PromptBuilder()
+        self.self_knowledge = SelfKnowledgeEngine()
+        self.self_evidence = SelfKnowledgeEvidence()
 
     def process(self, user_input, is_learning_request=False):
+
+        # ==============================================
+        # SELF-KNOWLEDGE FAST PATH
+        # ==============================================
+
+        direct_self_answer = self.self_knowledge.answer_direct(
+            user_input
+        )
+
+        if direct_self_answer:
+            self.memory.add_message(
+                "assistant",
+                direct_self_answer
+            )
+            return direct_self_answer
+
+        self_question = self.self_knowledge.is_self_question(
+            user_input
+        )
+
+        if self_question:
+            print("[SelfKnowledge] Self-question detected.")
+
+            self_prompt = self.self_evidence.format_for_llm(
+                user_input
+            )
+
+            t = time.perf_counter()
+
+            reply = self.llm.ask_once(
+                self_prompt
+            )
+
+            print(
+                f"[SelfKnowledge LLM]: "
+                f"{time.perf_counter() - t:.3f}s"
+            )
+
+            self.memory.add_message(
+                "assistant",
+                reply
+            )
+            return reply
+
+        # ==============================================
+        # NORMAL CONVERSATION PATH
+        # ==============================================
+
         t = time.perf_counter()
 
         context = self.extractor.extract(
@@ -62,7 +114,7 @@ class ConversationEngine:
 
         user_profile = self.user_model.get_all()
 
-        prompt = self.prompt_builder.build( 
+        prompt = self.prompt_builder.build(
             user_input,
             memory,
             summary,

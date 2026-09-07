@@ -27,6 +27,30 @@ class CommandParser:
             if word
         ]
 
+        lower_text = text.lower().strip()
+
+        self_knowledge_patterns = [
+            "how does jarvis",
+            "how do you",
+            "how were you",
+            "how are you built",
+            "what does jarvis",
+            "what is your architecture",
+            "what is your code",
+            "when were you born",
+            "what was your first commit",
+            "what is your latest commit",
+        ]
+
+        if any(
+            pattern in lower_text
+            for pattern in self_knowledge_patterns
+        ):
+            return {
+                "action": "conversation",
+                "target": text
+            }
+
         learning_keywords = [
 
             "learn",
