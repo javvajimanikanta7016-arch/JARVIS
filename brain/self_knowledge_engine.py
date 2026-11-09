@@ -23,6 +23,18 @@ class SelfKnowledgeEngine:
         "birthday",
         "first commit",
         "latest commit",
+        "who created you",
+        "who created jarvis",
+        "who is your creator",
+        "who made you",
+        "who built you",
+        "who developed you",
+        "your creator",
+        "when are you created",
+        "when were you created",
+        "when was jarvis created",
+        "when did jarvis start",
+        "creation date",
     }
 
     SELF_ACTIONS = {
@@ -91,33 +103,105 @@ class SelfKnowledgeEngine:
     # ==================================================
 
     def answer_direct(self, text):
+        normalized = " ".join(text.lower().strip().split())
 
-        normalized = text.lower().strip()
+        # Answer identity questions directly.
+        identity_phrases = (
+            "who are you",
+            "what are you",
+            "what is your name",
+            "what's your name",
+            "introduce yourself",
+        )
 
-        if (
-            "when were you born" in normalized
-            or "birthday" in normalized
-            or "birth date" in normalized
-            or "first commit" in normalized
+        if any(
+            phrase in normalized
+            for phrase in identity_phrases
         ):
-            return (
-                f"I was born on "
-                f"{self.knowledge.get_birth_date()}, "
-                f"according to my repository's first Git commit."
+            identity = self.knowledge.get_identity()
+
+            name = identity.get("name", "JARVIS")
+            system_type = identity.get(
+                "type",
+                "personal AI assistant",
             )
+
+            return f"I'm {name}, your {system_type}."
+
+        # Answer creator questions directly.
+        creator_phrases = (
+            "who created you",
+            "who created jarvis",
+            "who is your creator",
+            "who made you",
+            "who built you",
+            "who developed you",
+            "who is the creator of jarvis",
+            "your creator",
+        )
+
+        if any(phrase in normalized for phrase in creator_phrases):
+            creator = self.knowledge.get_identity().get("creator")
+
+            if creator:
+                return f"I was created by {creator}."
+
+    # Keep the Git commit date separate from the project creation date.
+        if "first commit" in normalized:
+            first_commit = self.knowledge.repository.get_birth_date()
+
+            if first_commit:
+                return (
+                    "My repository's first Git commit is dated "
+                    f"{first_commit}."
+                )
+
+            return "I couldn't verify my repository's first Git commit date."
 
         if "latest commit" in normalized:
-            latest = (
-                self.knowledge
-                .get_repository()
-                .get("latest_commit")
-            )
+            latest = self.knowledge.get_repository().get("latest_commit")
 
             if latest:
                 return (
-                    f"My latest commit is "
-                    f"'{latest['message']}' "
+                    f"My latest commit is '{latest['message']}' "
                     f"from {latest['date']}."
+                )
+
+            return "I couldn't verify my latest Git commit."
+
+    # Answer creation-date and birthday questions from configured identity.
+        creation_phrases = (
+            "when were you born",
+            "when is your birthday",
+            "what is your birthday",
+            "what's your birthday",
+            "birth date",
+            "birthday",
+            "when are you created",
+            "when were you created",
+            "when was jarvis created",
+            "when did jarvis start",
+            "when was jarvis built",
+            "creation date",
+        )
+
+        is_creation_question = any(
+            phrase in normalized for phrase in creation_phrases
+        ) or (
+            "created" in normalized
+            and ("when" in normalized or "date" in normalized)
+        ) or (
+            "born" in normalized
+            and ("when" in normalized or "date" in normalized)
+        )
+
+        if is_creation_question:
+            birth_date = self.knowledge.get_identity().get("birth_date")
+
+            if birth_date:
+                return (
+                    f"According to my configured project identity, "
+                    f"I was created on {birth_date}."
                 )
 
         return None

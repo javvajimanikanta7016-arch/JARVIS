@@ -1,6 +1,6 @@
 from utils.silent_speaker import SilentSpeaker
 from jarvis import Jarvis
-from flask import Flask, request, jsonify
+from flask import Flask, json, request, jsonify
 from flask_cors import CORS
 
 from brain.llm import LLMClient
@@ -31,6 +31,7 @@ CORS(
         "http://127.0.0.1:8080",
         "http://192.168.1.2:8080",
         "http://10.91.108.189:8080",
+        "http://10.37.165.189:8080",
     ],
 )
 
@@ -176,8 +177,128 @@ def chat_history():
         }), 500
 
 # ==================================================
+# NOTES
+# ==================================================
+
+@app.route(
+    "/notes",
+    methods=["GET"]
+)
+def get_notes():
+
+    try:
+
+        notes = jarvis.notes.get_notes()
+
+        return jsonify({
+            "notes": notes
+        })
+
+    except Exception as error:
+
+        print(
+            f"[API ERROR] Failed to load notes: {error}"
+        )
+
+        return jsonify({
+            "error": "Unable to load notes."
+        }), 500
+
+
+@app.route(
+    "/notes",
+    methods=["POST"]
+)
+def add_note():
+
+    data = request.get_json(
+        silent=True
+    )
+
+    if not data:
+
+        return jsonify({
+            "error": "Request body is missing."
+        }), 400
+
+    text = data.get("text")
+
+    if not isinstance(text, str) or not text.strip():
+
+        return jsonify({
+            "error": "Note text is required."
+        }), 400
+
+    try:
+
+        jarvis.notes.add_note(
+            text.strip()
+        )
+
+        return jsonify({
+            "success": True
+        })
+
+    except Exception as error:
+
+        print(
+            f"[API ERROR] Failed to add note: {error}"
+        )
+
+        return jsonify({
+            "error": "Unable to add note."
+        }), 500
+
+# ==================================================
 # START SERVER
 # ==================================================
+
+@app.get("/memory")
+def get_memory():
+    return jsonify(jarvis.user_model.get_all())
+
+@app.get("/goals")
+def get_goals():
+    memory = jarvis.user_model.get_all()
+
+    return jsonify(memory.get("goals", {
+        "long_term": [],
+        "short_term": []
+    }))
+
+@app.get("/learning")
+def get_learning():
+    path = "memory/learning_progress.json"
+
+    try:
+        with open(path, "r", encoding="utf-8") as file:
+            return jsonify(json.load(file))
+    except FileNotFoundError:
+        return jsonify({})
+    except Exception as e:
+        return jsonify({"error": str(e)}), 500
+
+@app.post("/planning")
+def generate_plan():
+    data = request.get_json() or {}
+
+    action = data.get("action")
+    target = data.get("target")
+
+    if not action:
+        return jsonify({"error": "action is required"}), 400
+
+    if target is None:
+        target = ""
+
+    command = {
+        "action": action,
+        "target": target
+    }
+
+    tasks = jarvis.goal_planner.generator.generate(command)
+
+    return jsonify([task.__dict__ for task in tasks])
 
 if __name__ == "__main__":
 
