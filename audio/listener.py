@@ -87,16 +87,7 @@ class Listener:
 
                 text = self.recognizer.recognize_google(audio)
 
-                original_text = text
                 text = self._clean_text(text)
-
-                print(f"You: {text}")
-
-                if text != original_text:
-                    print(
-                        f"🔧 Speech correction: "
-                        f"{original_text} → {text}"
-                    )
 
                 return text
 

@@ -14,7 +14,6 @@ class WebController:
     def open_website(self, website):
 
         if website in self.websites:
-            webbrowser.open(self.websites[website])
-            return True
+            return webbrowser.open(self.websites[website])
 
         return False

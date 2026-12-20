@@ -1,10 +1,7 @@
-from brain.llm import LLMClient
-from brain.context_extractor import ContextExtractor
+"""Manual context extraction diagnostic; not run during test collection."""
 
-llm = LLMClient("qwen3:4b")
+if __name__ == "__main__":
+    from brain.context_extractor import ContextExtractor
+    from brain.context_manager import ContextManager
 
-extractor = ContextExtractor(llm)
-
-result = extractor.extract("Open Chrome")
-
-print(result)
+    print(ContextExtractor().extract("Explain Python", ContextManager()))

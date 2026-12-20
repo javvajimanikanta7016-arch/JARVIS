@@ -1,5 +1,8 @@
-from brain.llm import LLMClient
+"""Manual diagnostic; not run during automated test collection."""
 
-llm = LLMClient("qwen3:4b")
+if __name__ == "__main__":
+    from brain.llm import LLMClient
 
-print(llm.ask_once("Say only: Hello"))
+    llm = LLMClient("qwen3:4b")
+
+    print(llm.ask_once("Say only: Hello"))

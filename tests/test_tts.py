@@ -1,6 +1,9 @@
-import pyttsx3
+"""Manual diagnostic; not run during automated test collection."""
 
-engine = pyttsx3.init()
+if __name__ == "__main__":
+    import pyttsx3
 
-engine.say("Hello, this is a test.")
-engine.runAndWait()
+    engine = pyttsx3.init()
+
+    engine.say("Hello, this is a test.")
+    engine.runAndWait()

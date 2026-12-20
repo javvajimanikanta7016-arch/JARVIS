@@ -26,7 +26,4 @@ class AppSkill:
             self.speaker.speak(reply)
             return reply
 
-        reply = f"I couldn't find {target}"
-        self.speaker.speak(reply)
-
-        return reply
+        return False

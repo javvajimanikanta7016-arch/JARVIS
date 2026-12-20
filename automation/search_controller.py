@@ -10,6 +10,4 @@ class SearchController:
 
         url = f"https://www.google.com/search?q={query}"
 
-        webbrowser.open(url)
-
-        return True
+        return webbrowser.open(url)

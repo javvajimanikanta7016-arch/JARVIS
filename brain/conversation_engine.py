@@ -34,10 +34,6 @@ class ConversationEngine:
         )
 
         if direct_self_answer:
-            self.memory.add_message(
-                "assistant",
-                direct_self_answer
-            )
             return direct_self_answer
 
         self_question = self.self_knowledge.is_self_question(
@@ -62,10 +58,6 @@ class ConversationEngine:
                 f"{time.perf_counter() - t:.3f}s"
             )
 
-            self.memory.add_message(
-                "assistant",
-                reply
-            )
             return reply
 
         # ==============================================
@@ -131,12 +123,6 @@ class ConversationEngine:
         t = time.perf_counter()
 
         reply = self.llm.ask_once(prompt)
-
-        print("\n" + "=" * 60)
-        print("FINAL PROMPT SENT TO LLM")
-        print("=" * 60)
-        print(prompt)
-        print("=" * 60 + "\n")
 
         print(
             f"LLM: "

@@ -1,8 +1,10 @@
 import time
 
 from ollama import chat
+import pytest
 
 
+@pytest.mark.integration
 def test_qwen_fast_mode():
 
     prompt = "hi"
@@ -58,6 +60,8 @@ def test_qwen_fast_mode():
     print(
         "========================================="
     )
+
+    assert content, "Ollama returned an empty response"
 
 
 if __name__ == "__main__":
