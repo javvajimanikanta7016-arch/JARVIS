@@ -1,97 +1,172 @@
-# JARVIS
+<div align="center">
 
-JARVIS is a local-first Python assistant with conversation, local model
-inference through Ollama, memory, learning, notes, voice, and basic desktop
-and web automation. It is under active development and currently supports a
-single user and a single running instance per data directory.
+# 🤖 JARVIS
 
-The React frontend described in earlier versions is **not included in this
-repository**. The Flask API below is the backend for a separately managed
-frontend; this checkout alone does not provide a browser dashboard.
+### Your personal AI assistant, built to run close to home.
 
-## Backend setup
+**Local models · Personal memory · Learning · Voice · Automation**
 
-The following setup and automated tests have been checked with Python 3.11.
-From the repository root, create and activate a virtual environment:
+[Getting started](#-getting-started) · [Architecture](#-how-jarvis-works) · [Technology](#-technology-stack) · [Privacy](#-privacy--security)
 
-```sh
+</div>
+
+---
+
+JARVIS is a **local-first AI assistant** that combines conversation, learning, memory, notes, voice, and basic automation. It uses Ollama for local model inference and stores its personal data on the computer running the backend.
+
+> **Project status:** Active development. JARVIS currently supports one user and one running instance per data directory. Secure mobile access and one-click desktop packaging are not yet implemented.
+
+## ✨ What JARVIS can do
+
+- **Talk and listen** — chat through the API or use the desktop voice assistant.
+- **Remember context** — keep recent conversation, a summary, and a local user profile.
+- **Learn together** — work through lessons and quizzes and track learning progress.
+- **Take notes and track goals** — keep personal information on your computer.
+- **Take action** — open supported desktop applications and websites or perform web searches.
+
+The browser interface lives in a separate repository: **[vibranium-pulse](https://github.com/javvajimanikanta7016-arch/vibranium-pulse)**. This repository contains the Python backend and does not include the React frontend.
+
+## 🧭 How JARVIS works
+
+```mermaid
+flowchart TD
+    User([You]) --> Web["Browser frontend<br/>(separate repository)"]
+    User --> Voice["Desktop voice input<br/>(main.py)"]
+    Web -->|Local HTTP| API["Flask API<br/>(app.py)"]
+    API --> Turn["Shared turn handler<br/>(Jarvis.process_turn)"]
+    Voice --> Turn
+    Turn --> Core["Parse, reason<br/>and plan"]
+    Core --> Router["Task executor<br/>and skill router"]
+    Router --> Conversation["Conversation<br/>and context"]
+    Router --> Learning["Lessons<br/>and quizzes"]
+    Router --> Actions["Apps, websites,<br/>search and notes"]
+    Conversation --> Model["Ollama<br/>qwen3:4b"]
+    Learning --> Model
+    Turn <--> Data[("Local profile, memory,<br/>history and notes")]
+    Learning <--> Data
+    Actions <--> Data
+    Turn -->|Reply| API
+    Turn -->|Speech| Voice
+    API -->|JSON response| Web
+```
+
+The diagram is a simplified view: not every request uses every component or calls the model. Desktop actions run on the **computer hosting JARVIS**, not on the browser device.
+
+## 🛠 Technology stack
+
+| Layer | Technologies |
+| --- | --- |
+| **Backend** | Python, Flask, Flask-CORS |
+| **Local AI** | Ollama, Qwen3 4B (`qwen3:4b`) |
+| **Voice** | SpeechRecognition, pyttsx3; optional PyAudio for microphone input |
+| **Storage** | Local JSON and text files, filelock, atomic file replacement |
+| **Frontend** | React and TypeScript, maintained separately in [vibranium-pulse](https://github.com/javvajimanikanta7016-arch/vibranium-pulse) |
+| **Testing & CI** | pytest, GitHub Actions |
+
+## 🚀 Getting started
+
+### Prerequisites
+
+- Python 3.11 is used by CI; run the commands below from the repository root.
+- [Ollama](https://ollama.com/) installed and running.
+- Node.js and npm if you want to run the separate browser frontend.
+- For microphone input: PyAudio and a working microphone. Some platforms also need PortAudio development libraries; text-to-speech may need an OS speech engine.
+
+### 1. Set up the backend
+
+Create a virtual environment **only if you don't already have one**:
+
+```powershell
+# Windows PowerShell
 python -m venv .venv
-# Windows PowerShell:
-.venv\Scripts\Activate.ps1
-# macOS/Linux:
+.\.venv\Scripts\Activate.ps1
+python -m pip install -r requirements.txt
+```
+
+```bash
+# macOS / Linux
+python3 -m venv .venv
 source .venv/bin/activate
 python -m pip install -r requirements.txt
 ```
 
-Install and start [Ollama](https://ollama.com/), then download the model:
+If PowerShell blocks activation, review your system's execution policy or invoke the environment's Python directly: `.\.venv\Scripts\python.exe -m pip install -r requirements.txt`.
 
-```sh
+### 2. Download the model and start JARVIS
+
+```bash
 ollama pull qwen3:4b
-python app.py    # Local HTTP API on 127.0.0.1:5000
-# Or, instead of app.py:
-python main.py   # Desktop voice assistant
+python app.py
 ```
 
-Run commands from the repository root: storage paths are currently relative to
-the working folder. Do not run the voice assistant and API simultaneously on
-the same data directory; profile and session state are held in memory.
+With Ollama running, the backend listens at **http://127.0.0.1:5000/**. Open that address on the same computer to see the health check. Keep this terminal open while using the API. The model name is currently set in `jarvis.py`.
 
-Microphone input additionally requires PyAudio (`python -m pip install
-PyAudio`) and, on some platforms, PortAudio development libraries.
-Text-to-speech may require an OS speech engine. **Speech recognition uses
-Google's service**, so microphone audio is sent to Google; it is not fully
-local. Model inference uses local Ollama by default. Desktop app mappings are
-currently Windows-specific; web links use the host's configured browser.
+For the **desktop voice assistant instead**, stop the API and run `python main.py` from the repository root. Do not run both against the same data directory: profile and session state are held in memory.
 
-## Local API
+### 3. Connect the browser frontend
 
-The development API listens only on `127.0.0.1:5000`, with Flask debug mode
-disabled. Browser CORS origins are limited to localhost and 127.0.0.1 on port
-8080. The API is unauthenticated and can read personal data and trigger
-computer actions. **Do not expose it on a network, through a reverse proxy,
-or over Tailscale.** CORS is not authentication. Secure remote/mobile access,
-pairing, and action permissions are not implemented yet.
+Clone or open [vibranium-pulse](https://github.com/javvajimanikanta7016-arch/vibranium-pulse) in a separate terminal, install its dependencies, and start its development server. For example, in Windows PowerShell:
+
+```powershell
+npm.cmd install
+npm.cmd run dev -- --port 8080 --strictPort
+```
+
+Open **http://localhost:8080** on the computer running JARVIS. Configure the frontend API address as `http://127.0.0.1:5000`; if it still points to an old hotspot IP, update the setting in the frontend. The backend currently allows browser origins `http://localhost:8080` and `http://127.0.0.1:8080` only. The frontend and backend are separate processes during development.
+
+### 4. Try the API directly
+
+With the backend running, open another PowerShell terminal:
+
+```powershell
+Invoke-RestMethod -Method Post `
+  -Uri http://127.0.0.1:5000/chat `
+  -ContentType "application/json" `
+  -Body '{"message":"Hello"}'
+```
+
+The response includes `reply`, `state`, and `status`. Check recent history at `http://127.0.0.1:5000/chat/history`.
+
+## 🔌 Local API at a glance
 
 | Endpoint | Purpose |
 | --- | --- |
 | `GET /` | Health check |
-| `POST /chat` | JSON `{ "message": "Hello" }`; returns `reply`, `state`, and `status` |
-| `GET /chat/history` | Recent messages (history is currently trimmed) |
+| `POST /chat` | Send JSON `{ "message": "Hello" }` |
+| `GET /chat/history` | Retrieve recent messages; history is currently trimmed |
 | `GET /notes`, `POST /notes` | Read notes or add JSON `{ "text": "..." }` |
 | `GET /memory`, `GET /goals`, `GET /learning` | Read local profile and learning data |
-| `POST /planning` | Preview tasks using JSON `{ "action": "open", "target": "calculator" }` |
+| `POST /planning` | Preview tasks with JSON `{ "action": "open", "target": "calculator" }` |
 
-Request bodies must be JSON objects, up to 64 KiB. A chat response's `status`
-can indicate failure even when the HTTP request itself succeeded. API errors
-use an `error` field. Automated actions operate on the computer running
-JARVIS, not on a browser client.
+Request bodies must be JSON objects, up to 64 KiB. A chat response's `status` can indicate failure even when the HTTP request itself succeeded. API errors use an `error` field.
 
-## Local data and upgrades
+## 🔒 Privacy & security
 
-Profile, learning progress, recent conversation, memories, summary, and notes
-are stored in `memory/` and `notes/` and ignored by Git. New installations
-start with a default profile and empty learning progress. File locking and
-atomic writes protect individual file operations; they do not make multiple
-JARVIS instances or multi-user use safe. Files are not encrypted.
+**Local-first doesn't mean fully offline or automatically secure.**
 
-**Before updating an older checkout**, back up `memory/user_model.json` and
-`memory/learning_progress.json` outside the repository. Older versions tracked
-those files, and Git may remove or block them during an update. Restore your
-backups to the same paths afterward if needed. Back up other local data too:
-Git does not back up ignored files.
+- **Local model:** Ollama runs the configured model on your computer.
+- **Local data:** Profile, learning progress, recent conversations, memories, summary, and notes are stored in `memory/` and `notes/`. Runtime files are ignored by Git but **are not encrypted**.
+- **Voice exception:** The desktop listener uses Google's speech recognition service, so microphone audio is sent to Google. It is not fully local.
+- **Local-only API:** Flask binds to `127.0.0.1` with debug mode disabled. It has **no authentication** and can access personal data and trigger actions. Do not expose it to the network, a reverse proxy, Tailscale, or the public internet. CORS is not authentication.
+- **Single instance:** File locking and atomic writes protect individual operations, but they do not provide multi-user or multi-instance safety. Run only one JARVIS process per data directory.
 
-Ignoring files does not erase copies previously committed to Git history or
-protect against sharing backups. Review past commits and published copies if
-sensitive data was committed.
+### Backups and upgrades
 
-## Tests and development
+**Before updating an older checkout**, back up `memory/user_model.json` and `memory/learning_progress.json` outside the repository. Older versions tracked these files, so Git may remove or block them during an update. Restore your backups to the same paths afterward if needed. Back up other local data too: Git does not back up ignored files.
 
-```sh
+Ignoring files does not erase copies previously committed to Git history or protect shared backups. Review past commits and published copies if sensitive data was committed.
+
+## 🧪 Testing & development
+
+```bash
 python -m pip install -r requirements-dev.txt
 python -m pytest
 ```
 
-The default suite runs without a model or microphone. See
-[DEVELOPER_GUIDE.md](DEVELOPER_GUIDE.md) for the opt-in Ollama test, legacy
-manual diagnostics, and storage/security limitations. CI runs the default
-suite on Python 3.11.
+The default suite uses mocks and temporary data; it does not require a model or microphone. See [DEVELOPER_GUIDE.md](DEVELOPER_GUIDE.md) for development guidance, the opt-in Ollama test, and legacy manual diagnostics.
+
+---
+
+<div align="center">
+  Built to learn, assist, and grow — one conversation at a time.
+</div>
