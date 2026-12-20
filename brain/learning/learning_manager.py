@@ -175,9 +175,6 @@ class LearningManager:
 
         result = self.llm.ask_once(prompt)
 
-        print("\n[Quiz Evaluation]")
-        print(result)
-
     # -----------------------------
     # Determine result type
     # -----------------------------

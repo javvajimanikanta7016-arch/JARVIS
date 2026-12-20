@@ -1,5 +1,8 @@
-from audio.speaker import Speaker
+"""Manual diagnostic; not run during automated test collection."""
 
-speaker = Speaker()
+if __name__ == "__main__":
+    from audio.speaker import Speaker
 
-speaker.speak("Hello, I am Jarvis.")
+    speaker = Speaker()
+
+    speaker.speak("Hello, I am Jarvis.")

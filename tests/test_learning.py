@@ -1,19 +1,22 @@
-import sys
-import os
+"""Manual diagnostic; not run during automated test collection."""
 
-sys.path.append(os.path.dirname(os.path.dirname(__file__)))
+if __name__ == "__main__":
+    import sys
+    import os
 
-from brain.learning_planner import LearningPlanner
+    sys.path.append(os.path.dirname(os.path.dirname(__file__)))
 
-planner = LearningPlanner()
+    from brain.learning_planner import LearningPlanner
 
-print("Before:")
-print(planner.current_topic("python"))
+    planner = LearningPlanner()
 
-planner.complete_current("python")
+    print("Before:")
+    print(planner.current_topic("python"))
 
-print("\nAfter:")
-print(planner.current_topic("python"))
+    planner.complete_current("python")
 
-print("\nProgress:")
-print(planner.progress("python"))
+    print("\nAfter:")
+    print(planner.current_topic("python"))
+
+    print("\nProgress:")
+    print(planner.progress("python"))

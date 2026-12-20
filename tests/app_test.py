@@ -1,5 +1,6 @@
-from automation.app_controller import AppController
+"""Manual Windows app-launch diagnostic; not run during test collection."""
 
-apps = AppController()
+if __name__ == "__main__":
+    from automation.app_controller import AppController
 
-apps.open_notepad()
+    print("Launched:", AppController().open_app("notepad"))

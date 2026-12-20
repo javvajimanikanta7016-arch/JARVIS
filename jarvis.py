@@ -1,3 +1,6 @@
+import logging
+from threading import RLock
+
 from brain.llm import LLMClient
 from audio.listener import Listener
 from audio.speaker import Speaker
@@ -31,12 +34,15 @@ from brain.learning.quiz_generator import QuizGenerator
 from brain.learning.answer_evaluator import AnswerEvaluator
 from brain.user_model.profile_updater import ProfileUpdater
 from brain.jarvis_core import JarvisCore
+from utils.turn_speaker import TurnSpeaker
 
 class Jarvis:
 
     def __init__(self, speaker = None):
         self.listener = Listener()
-        self.speaker = speaker or Speaker()
+        self.speaker = TurnSpeaker(speaker or Speaker())
+        # Conversation state and the speaker buffer are shared across turns.
+        self._turn_lock = RLock()
         self.brain = LLMClient("qwen3:4b")
         self.summarizer = ConversationSummarizer(
            self.brain
@@ -127,220 +133,82 @@ class Jarvis:
             task_executor=self.executor,
         )
 
-    def run(self):
+    def process_turn(self, user_input):
+        """Handle one user turn consistently for voice and web clients."""
+        if not isinstance(user_input, str) or not user_input.strip():
+            raise ValueError("user_input must be a non-empty string")
 
-        self.listener.calibrate()
-
-        self.speaker.speak(
-            "Jarvis online. How can I help you?"
-        )
-
-        while True:
-
-            user_input = self.listener.listen()
-
-            user_input = self.orchestrator.resolve_pending(user_input)
-
-            if not user_input:
-                continue
-
-            self.memory.add_message("user", user_input)
-
-            self.behavior_tracker.observe(user_input)
-
+        # The assistant is single-user; serialize access to its state and
+        # speech buffer when the web server handles concurrent requests.
+        with self._turn_lock:
+            self.speaker.reset()
+            original_input = user_input.strip()
+            resolved_input = self.orchestrator.resolve_pending(original_input)
+            self.memory.add_message("user", original_input)
+            self.behavior_tracker.observe(resolved_input)
             self.profile_updater.update()
 
-            event = self.user_model.observe_goal(
-                user_input
-            )
-
-            if event:
-
-                if event["type"] == "goal_added":
-
-                    self.speaker.speak(
-                        f"I've added '{event['goal']}' to your long-term goals."
-                    )
-                    continue
-
-                elif event["type"] == "goal_exists":
-
-                    self.speaker.speak(
-                        "I already know that's one of your long-term goals."
-                    )
-                    continue
-
-            print("\n[User Model]")
-            print(
-                self.user_model.get_profile("communication")
-            )
-
-            if user_input.lower() in [
-                "exit",
-                "quit",
-                "goodbye",
-            ]:
-                self.speaker.speak("Goodbye!")
-                break
-
-            # -------------------------
-            # Parse command
-            # -------------------------
-
-            question, value = self.state.get_pending()
-
-            if question == "domain":
-
-                command = {
-                    "action": "conversation",
-                    "target": f"{value} in {user_input}"
-                }
-
-                self.state.clear_pending()
-
+            if resolved_input.lower() in {"exit", "quit", "goodbye"}:
+                result = {"handled": True, "action": "exit", "target": "",
+                          "reply": "Goodbye!", "status": "exit"}
             else:
-
-                command = self.parser.parse(user_input)
-
-            if command:
-
-                capability = self.capability_selector.select(
-                    command
-                )
-
-                print(f"[Capability] {capability}")
-
-                workflow = self.workflow_selector.select(
-                    capability
-                )
-
-                print(f"[Workflow] {workflow}")
-
-                reason = self.reasoning_engine.reason(
-                    capability,
-                    workflow,
-                    command
-                )
-
-                self.reasoning_engine.display(reason)
-
-                if not self.reasoning_engine.should_execute(
-                    reason
-                ):
-                    self.speaker.speak(
-                        "Could you please clarify your request?"
+                event = self.user_model.observe_goal(resolved_input)
+                if event and event["type"] in {"goal_added", "goal_exists"}:
+                    reply = (
+                        f"I've added '{event['goal']}' to your long-term goals."
+                        if event["type"] == "goal_added"
+                        else "I already know that's one of your long-term goals."
                     )
-                    continue
+                    result = {"handled": True, "action": "goal", "target": event["goal"],
+                              "reply": reply, "status": "completed"}
+                else:
+                    question, value = self.state.get_pending()
+                    command = None
+                    if question == "domain":
+                        command = {"action": "conversation",
+                                   "target": f"{value} in {resolved_input}"}
+                        self.state.clear_pending()
+                    result = self.core.process(resolved_input, command=command)
 
-                # -------------------------
-                # Pause active learning
-                # -------------------------
+            spoken = "\n\n".join(self.speaker.messages)
+            reply = spoken or result.get("reply")
+            if result.get("status") == "failed":
+                failure = "I couldn't complete that request."
+                reply = f"{reply}\n\n{failure}" if reply else failure
+                if spoken:
+                    self.speaker.speak(failure)
+            elif not reply:
+                reply = "I couldn't complete that request."
 
-                thought = self.thought_engine.think(
-                    command,
-                    capability,
-                    workflow
-                )
+            # Skills normally speak their own output. Speak replies created
+            # here (e.g. goal updates and clarification requests) only once.
+            if not spoken:
+                self.speaker.speak(reply)
+            self.memory.add_message("assistant", reply)
+            result["reply"] = reply
 
-                plan = self.goal_planner.create_plan(
-                    command
-                )
+            if self.memory.messages_since_summary >= 10:
+                try:
+                    conversation = self.memory.load_conversation()
+                    summary = self.summarizer.summarize(conversation)
+                    self.memory.save_summary(summary)
+                    self.memory.trim_conversation()
+                    self.memory.messages_since_summary = 0
+                except Exception:
+                    # The turn is already saved; summary failure must not make
+                    # the client retry a successfully executed command.
+                    logging.getLogger(__name__).warning("Conversation summarization failed")
 
-                # -------------------------
-                # Start learning session
-                # -------------------------
+            return result
 
-                self.executor.execute(plan)
+    def run(self):
+        self.listener.calibrate()
+        self.speaker.speak("Jarvis online. How can I help you?")
 
+        while True:
+            user_input = self.listener.listen()
+            if not user_input or not user_input.strip():
                 continue
-
-            # -------------------------
-            # Memory commands
-            # -------------------------
-
-            memory_command = self.memory_parser.parse(
-                user_input
-            )
-
-            if memory_command:
-
-                if memory_command["action"] == "remember":
-
-                    self.memory.remember(
-                        memory_command["key"],
-                        memory_command["value"]
-                    )
-
-                    self.speaker.speak(
-                        "I'll remember that."
-                    )
-
-                    continue
-
-                elif memory_command["action"] == "recall":
-
-                    value = self.memory.recall(
-                        memory_command["key"]
-                    )
-
-                    if value:
-
-                        self.speaker.speak(
-                            f"Your {memory_command['key'].replace('_',' ')} is {value}."
-                        )
-
-                    else:
-
-                        self.speaker.speak(
-                            "I don't remember that yet."
-                        )
-
-                    continue
-
-                elif memory_command["action"] == "note":
-
-                    self.notes.add_note(
-                        memory_command["text"]
-                    )
-
-                    self.speaker.speak(
-                        "Note saved."
-                    )
-
-                    continue
-
-                elif memory_command["action"] == "show_notes":
-
-                    notes = self.notes.get_notes()
-
-                    if not notes:
-
-                        self.speaker.speak(
-                            "You don't have any notes."
-                        )
-
-                    else:
-
-                        for note in notes:
-                            self.speaker.speak(note)
-
-                    continue
-
-                elif memory_command["action"] == "find_note":
-
-                    notes = self.notes.find_notes(
-                        memory_command["keyword"]
-                    )
-
-                    if not notes:
-
-                        self.speaker.speak(
-                            "I couldn't find any matching notes."
-                        )
-
-                    else:
-
-                        for note in notes:
-                            self.speaker.speak(note)
-
-                    continue
+            result = self.process_turn(user_input)
+            if result["status"] == "exit":
+                break

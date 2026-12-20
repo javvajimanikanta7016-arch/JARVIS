@@ -20,7 +20,7 @@ class JarvisCore:
         self.goal_planner = goal_planner
         self.task_executor = task_executor
 
-    def process(self, user_input):
+    def process(self, user_input, command=None):
         """
         Process one user command through the shared JARVIS pipeline.
 
@@ -35,7 +35,8 @@ class JarvisCore:
                 }
         """
 
-        command = self.parser.parse(user_input)
+        if command is None:
+            command = self.parser.parse(user_input)
 
         if not command:
             return {
@@ -60,7 +61,6 @@ class JarvisCore:
             command,
         )
 
-        self.reasoning_engine.display(reason)
 
         if not self.reasoning_engine.should_execute(reason):
             return {

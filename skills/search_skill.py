@@ -13,7 +13,8 @@ class SearchSkill:
 
             query = command.get("target")
 
-            self.search.search_google(query)
+            if not self.search.search_google(query):
+                return False
 
             self.speaker.speak(f"Searching for {query}")
 

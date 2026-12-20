@@ -1,8 +1,11 @@
-from brain.knowledge.knowledge_graph import KnowledgeGraph
+"""Manual diagnostic; not run during automated test collection."""
 
-graph = KnowledgeGraph()
+if __name__ == "__main__":
+    from brain.knowledge.knowledge_graph import KnowledgeGraph
 
-print(graph.next_topics("variables"))
-print(graph.previous_topics("operators"))
-print(graph.next_topics("loops"))
-print(graph.previous_topics("loops"))
+    graph = KnowledgeGraph()
+
+    print(graph.next_topics("variables"))
+    print(graph.previous_topics("operators"))
+    print(graph.next_topics("loops"))
+    print(graph.previous_topics("loops"))

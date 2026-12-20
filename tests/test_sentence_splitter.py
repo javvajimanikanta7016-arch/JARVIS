@@ -1,7 +1,10 @@
-from brain.sentence_splitter import SentenceSplitter
+"""Manual diagnostic; not run during automated test collection."""
 
-splitter = SentenceSplitter()
+if __name__ == "__main__":
+    from brain.sentence_splitter import SentenceSplitter
 
-print(splitter.split(
-    "open chrome then search python after that save note"
-))
+    splitter = SentenceSplitter()
+
+    print(splitter.split(
+        "open chrome then search python after that save note"
+    ))

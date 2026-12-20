@@ -34,9 +34,6 @@ class BehaviorTracker:
         ):
             self.behaviors["asks_followup_questions"] += 1
 
-        print("\nBEHAVIORS:")
-        print(self.behaviors)
-
         return self.behaviors
 
     def get(self):

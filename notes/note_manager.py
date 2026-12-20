@@ -1,43 +1,17 @@
-import json
-import os
+from utils.local_store import LocalStore
 
 
 class NoteManager:
-
     def __init__(self):
-
         self.file = "notes/notes.json"
-
-        if not os.path.exists("notes"):
-            os.makedirs("notes")
-
-        if not os.path.exists(self.file):
-            with open(self.file, "w") as f:
-                json.dump([], f, indent=4)
+        self.store = LocalStore(self.file)
+        self.store.initialize([])
 
     def add_note(self, note):
-
-        with open(self.file, "r") as f:
-            notes = json.load(f)
-
-        notes.append(note)
-
-        with open(self.file, "w") as f:
-            json.dump(notes, f, indent=4)
+        self.store.update(lambda notes: notes.append(note))
 
     def get_notes(self):
+        return self.store.read()
 
-        with open(self.file, "r") as f:
-            return json.load(f)
     def find_notes(self, keyword):
-
-        with open(self.file, "r") as f:
-            notes = json.load(f)
-
-        results = []
-
-        for note in notes:
-            if keyword.lower() in note.lower():
-                results.append(note)
-
-        return results
+        return [note for note in self.get_notes() if keyword.lower() in note.lower()]

@@ -23,7 +23,7 @@ class TaskExecutor:
 
             task.status = "running"
 
-            self.logger.log(f"Executing Task {task.id}: {task.action} {task.target}")
+            self.logger.log(f"Executing task {task.id}.")
 
             result = self.router.handle(
                 task.to_command()
@@ -42,9 +42,6 @@ class TaskExecutor:
                     True
                 )
 
-                self.reflection.display(
-                reflection
-                )
 
                 self.reflection_memory.add(
                     reflection
@@ -61,6 +58,7 @@ class TaskExecutor:
                 if retry:
 
                     task.status = "completed"
+                    task.result = retry
 
                     self.logger.log(
                         f"Task {task.id} recovered."
@@ -79,9 +77,6 @@ class TaskExecutor:
                 False                
             )
 
-            self.reflection.display(
-            reflection
-            )
 
             self.reflection_memory.add(
             reflection

@@ -80,105 +80,7 @@ class ConversationOrchestrator:
             "clarify": False
         }
 
-    # ---------------------------------
-    # Handle learning quiz response
-    # ---------------------------------
-
-    def handle_learning_response(self, user_input):
-
-        if not self.engine.learning_manager.is_waiting_for_answer():
-            return False
-
-        result = self.engine.learning_manager.evaluate_answer(
-            user_input
-        )
-
-        if result is None:
-            return False
- 
-        self.speaker.speak(
-            result["message"]
-)
-
-        if result["status"] == "correct":
-
-            self.speaker.speak(
-                "Excellent! You've completed this lesson."
-            )
-
-    # Move to the next lesson
-            lesson = self.engine.learning_manager.complete_current_lesson(
-                "python"
-            )
-
-            if lesson:
-
-                self.speaker.speak(
-                    f"Next lesson: {lesson}"
-                )
-
-                content = self.engine.learning_manager.teach_current_lesson(
-                    "python"
-                )
-
-                if content:
-                    self.speaker.speak(content)
-
-            else:
-
-                self.speaker.speak(
-                    "You've completed all the lessons!"
-                )
-
-        return True
-
-    # ---------------------------------
-    # Normal conversation
-    # ---------------------------------
-
-    def handle_learning_response(self, user_input):
-
-        if not self.engine.learning_manager.is_waiting_for_answer():
-            return False
-
-        evaluation = self.engine.learning_manager.evaluate_answer(
-            user_input
-        )
-
-        if not evaluation:
-            return True
-
-        result = evaluation["result"]
-
-        self.speaker.speak(
-            evaluation["feedback"]
-        )
-
-        if evaluation["hint"]:
-            self.speaker.speak(
-                f"Hint: {evaluation['hint']}"
-            )
-
-        return True
-
-    # ---------------------------------
-    # Main process
-    # ---------------------------------
-
     def process(self, command, context):
-
-        # ---------------------------------
-        # 1. Active learning quiz
-        # ---------------------------------
-
-        if self.handle_learning_response(
-            command["target"]
-        ):
-            return True
-
-        # ---------------------------------
-        # 2. Ambiguity detection
-        # ---------------------------------
 
         result = self.handle_ambiguity(
             command,
@@ -201,34 +103,7 @@ class ConversationOrchestrator:
             command["target"]
         )
 
-        self.memory.add_message(
-            "assistant",
-            reply
-        )
-
-        # ---------------------------------
-        # 4. Conversation summarization
-        # ---------------------------------
-
-        if self.memory.messages_since_summary >= 10:
-
-            conversation = self.memory.load_conversation()
-
-            summary = self.summarizer.summarize(
-                conversation
-            )
-
-            self.memory.save_summary(
-                summary
-            )
-
-            self.memory.trim_conversation()
-
-            self.memory.messages_since_summary = 0
-
-        # ---------------------------------
-        # 5. Speak response
-        # ---------------------------------
+        # Turn-level history and summarization are handled by Jarvis.
 
         self.speaker.speak(
             reply

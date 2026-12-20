@@ -23,9 +23,9 @@ class LearningSkill:
 
     # If the user clearly started a new request,
     # don't treat it as the quiz answer.
-            if self.looks_like_new_request(text):
+            if command.get("action") in {"open", "search"} or self.looks_like_new_request(text):
 
-                self.learning_manager.cancel_quiz()
+                self.learning_manager.clear_quiz()
 
                 return False
 

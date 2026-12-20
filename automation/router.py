@@ -97,9 +97,9 @@ class Router:
 
         if self.learning_skill.learning_manager.is_waiting_for_answer():
 
-            return self.learning_skill.execute(
-                command
-            )
+            result = self.learning_skill.execute(command)
+            if result:
+                return result
 
         # ---------------------------------
         # Normal skill routing
